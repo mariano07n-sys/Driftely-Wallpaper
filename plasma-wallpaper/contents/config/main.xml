@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <entry name="WallpaperType" type="String">
+      <label>Wallpaper media type (video, web, image)</label>
+      <default>video</default>
+    </entry>
+    <entry name="MediaSource" type="String">
+      <label>Local file path or URL for the wallpaper</label>
+      <default></default>
+    </entry>
+    <entry name="FillMode" type="int">
+      <label>Scaling mode (0: Stretch, 1: PreserveAspectFit, 2: PreserveAspectCrop, 3: BlurFit, 4: Adaptive)</label>
+      <default>4</default>
+    </entry>
+    <entry name="Volume" type="double">
+      <label>Audio volume between 0.0 and 1.0</label>
+      <default>0.0</default>
+    </entry>
+    <entry name="Muted" type="bool">
+      <label>Mute wallpaper audio output</label>
+      <default>true</default>
+    </entry>
+    <entry name="PlaybackRate" type="double">
+      <label>Video playback speed multiplier</label>
+      <default>1.0</default>
+    </entry>
+    <entry name="Loop" type="bool">
+      <label>Loop video playback infinitely</label>
+      <default>true</default>
+    </entry>
+    <entry name="Paused" type="bool">
+      <label>Pause playback</label>
+      <default>false</default>
+    </entry>
+    <entry name="BackgroundColor" type="Color">
+      <label>Fallback background color</label>
+      <default>#0b0f17</default>
+    </entry>
+    <entry name="WebInteractive" type="bool">
+      <label>Allow mouse interaction with Web/HTML wallpapers</label>
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>

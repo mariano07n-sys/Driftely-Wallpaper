@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Driftely Wallpaper
+Comment=Démarre le lecteur de fonds d'écran Driftely en arrière-plan
+Exec=/usr/bin/driftely-ui --minimized
+Icon=driftely
+Terminal=false
+Categories=Utility;Qt;
+X-KDE-autostart-after=panel
+X-GNOME-Autostart-enabled=true

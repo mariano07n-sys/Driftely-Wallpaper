@@ -1,0 +1,32 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Driftely Contributors"
+            }
+        ],
+        "Category": "Multimedia",
+        "Description": "Video, YouTube stream, and interactive HTML/Web wallpaper player for KDE Plasma 6",
+        "Description[fr]": "Lecteur de fonds d'écran vidéo, flux et pages web animées pour KDE Plasma 6",
+        "Icon": "video-x-generic",
+        "Id": "org.driftely.wallpaper",
+        "License": "GPL-3.0-or-later",
+        "Name": "Driftely Video Wallpaper",
+        "Name[fr]": "Driftely — Fond d'écran vidéo",
+        "Version": "0.1.0",
+        "Website": "https://github.com/mariano07n-sys/Driftely-Wallpaper"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell",
+    "X-Plasma-DropMimeTypes": [
+        "video/mp4",
+        "video/webm",
+        "video/x-matroska",
+        "video/quicktime",
+        "text/html",
+        "image/gif",
+        "image/png",
+        "image/jpeg",
+        "image/webp"
+    ]
+}

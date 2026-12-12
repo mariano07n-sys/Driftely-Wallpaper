@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Driftely Wallpaper</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Driftely</div>
+            <div class="brand-sub">KDE Plasma 6</div>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Navigation principale">
+          <button class="nav-btn active" data-view="library">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>Bibliothèque</span>
+          </button>
+          <button class="nav-btn" data-view="screens">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="4" width="20" height="14" rx="2" />
+              <path d="M8 21h8M12 18v3" />
+            </svg>
+            <span>Écrans &amp; Lecture</span>
+          </button>
+          <button class="nav-btn" data-view="settings">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span>Règles &amp; Système</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="status-pill" id="plugin-status-pill">Vérification KDE...</div>
+          <div class="status-pill muted" id="daemon-status-pill">Surveillance inactive</div>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div class="topbar-left">
+            <label class="field-inline">
+              <span>Écran cible</span>
+              <select id="screen-select">
+                <option value="all">Tous les écrans</option>
+              </select>
+            </label>
+            <button class="btn btn-ghost" id="btn-refresh-screens" title="Actualiser les écrans Plasma">
+              Actualiser
+            </button>
+          </div>
+
+          <div class="topbar-actions">
+            <button class="btn btn-secondary" id="btn-pause-toggle">Mettre en pause</button>
+            <button class="btn btn-secondary" id="btn-import-files">+ Vidéo / Média local</button>
+            <button class="btn btn-primary" id="btn-open-url-modal">+ URL / YouTube</button>
+          </div>
+        </header>
+
+        <div class="banner hidden" id="plugin-banner">
+          <div>
+            <strong>Plugin Plasma 6 non installé</strong>
+            <span>Installez <code>org.driftely.wallpaper</code> et le script KWin pour activer la lecture sur votre bureau.</span>
+          </div>
+          <button class="btn btn-primary" id="btn-install-plugins-banner">Installer maintenant</button>
+        </div>
+
+        <main class="main-area">
+          <!-- VUE BIBLIOTHEQUE -->
+          <section class="view active" id="view-library">
+            <div class="toolbar">
+              <div class="filter-pills" role="tablist">
+                <button class="pill active" data-filter="all">Tout</button>
+                <button class="pill" data-filter="video">Vidéos</button>
+                <button class="pill" data-filter="web">Web / HTML</button>
+                <button class="pill" data-filter="image">Images</button>
+              </div>
+              <input type="search" id="search-input" class="search-input" placeholder="Rechercher un fond d'écran..." />
+            </div>
+
+            <div id="library-empty" class="empty-state hidden">
+              <div class="empty-title">Votre bibliothèque Driftely est vide</div>
+              <p>
+                Glissez-déposez des fichiers vidéo (MP4, WebM, MKV), des packs HTML/Web ou importez une URL YouTube.
+              </p>
+              <div class="empty-actions">
+                <button class="btn btn-secondary" id="btn-empty-file">Importer une vidéo locale</button>
+                <button class="btn btn-secondary" id="btn-empty-folder">Importer un dossier HTML</button>
+                <button class="btn btn-primary" id="btn-empty-url">Importer depuis YouTube / URL</button>
+              </div>
+            </div>
+
+            <div class="wallpaper-grid" id="wallpaper-grid"></div>
+          </section>
+
+          <!-- VUE ECRANS & LECTURE -->
+          <section class="view" id="view-screens">
+            <div class="split-layout">
+              <div class="panel">
+                <h2>Contrôles de lecture (<span id="controls-target-label">Tous les écrans</span>)</h2>
+                <div class="control-stack">
+                  <label class="control-row">
+                    <span>Ajustement à l'écran</span>
+                    <select id="ctrl-fill">
+                      <option value="adaptive">Adaptatif intelligent (selon le format de l'écran)</option>
+                      <option value="blur_fit">Ajuster + fond flouté (vidéos verticales / 4:3)</option>
+                      <option value="crop">Remplir (recadrage proportionnel)</option>
+                      <option value="fit">Ajuster (bandes si nécessaire)</option>
+                      <option value="stretch">Étirer</option>
+                    </select>
+                  </label>
+
+                  <label class="toggle-row">
+                    <span>Couper le son (muet)</span>
+                    <input type="checkbox" id="ctrl-muted" checked />
+                  </label>
+
+                  <label class="control-row">
+                    <span>Volume audio (<strong id="ctrl-volume-val">0%</strong>)</span>
+                    <input type="range" id="ctrl-volume" min="0" max="100" step="5" value="0" />
+                  </label>
+
+                  <label class="control-row">
+                    <span>Vitesse de lecture (<strong id="ctrl-speed-val">1.00x</strong>)</span>
+                    <input type="range" id="ctrl-speed" min="0.25" max="2.0" step="0.05" value="1.0" />
+                  </label>
+
+                  <label class="toggle-row">
+                    <span>Interaction souris (fonds Web / HTML)</span>
+                    <input type="checkbox" id="ctrl-web-interactive" />
+                  </label>
+
+                  <div class="panel-actions">
+                    <button class="btn btn-primary" id="btn-apply-controls">Appliquer les réglages</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <h2>Écrans détectés par KDE Plasma</h2>
+                <div id="screens-list" class="screens-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VUE REGLES & SYSTEME -->
+          <section class="view" id="view-settings">
+            <div class="split-layout">
+              <div class="panel">
+                <h2>Règles de pause automatique</h2>
+                <div class="control-stack">
+                  <label class="toggle-row">
+                    <span>Mettre en pause si une fenêtre est en plein écran</span>
+                    <input type="checkbox" id="set-pause-fullscreen" checked />
+                  </label>
+                  <label class="toggle-row">
+                    <span>Mettre en pause si une fenêtre est maximisée</span>
+                    <input type="checkbox" id="set-pause-maximized" />
+                  </label>
+                  <label class="toggle-row">
+                    <span>Mettre en pause sur batterie (UPower)</span>
+                    <input type="checkbox" id="set-pause-battery" checked />
+                  </label>
+                  <label class="toggle-row">
+                    <span>Mettre en pause lorsque l'écran est verrouillé</span>
+                    <input type="checkbox" id="set-pause-lock" checked />
+                  </label>
+                </div>
+
+                <h2 class="section-spacer">Comportement de l'application</h2>
+                <div class="control-stack">
+                  <label class="toggle-row">
+                    <span>Réduire dans la zone de notification à la fermeture</span>
+                    <input type="checkbox" id="set-minimize-tray" checked />
+                  </label>
+                  <label class="toggle-row">
+                    <span>Démarrer Driftely en arrière-plan à la connexion KDE</span>
+                    <input type="checkbox" id="set-autostart" checked />
+                  </label>
+                  <label class="toggle-row">
+                    <span>Lancer / restaurer le fond d'écran directement au démarrage</span>
+                    <input type="checkbox" id="set-startup-restore" checked />
+                  </label>
+                  <label class="control-row">
+                    <span>Qualité yt-dlp par défaut</span>
+                    <input type="text" id="set-ytdlp-quality" />
+                  </label>
+                  <div class="panel-actions">
+                    <button class="btn btn-primary" id="btn-save-settings">Enregistrer les paramètres</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <h2>Intégration KDE Plasma 6 &amp; Outils</h2>
+                <div id="diagnostics-list" class="diagnostics-list"></div>
+                <div class="panel-actions">
+                  <button class="btn btn-secondary" id="btn-install-plugins">
+                    Installer / Mettre à jour les plugins KDE
+                  </button>
+                  <button class="btn btn-secondary" id="btn-restore-now">
+                    Relancer les fonds d'écran maintenant
+                  </button>
+                  <button class="btn btn-ghost" id="btn-import-folder-settings">
+                    Importer un dossier HTML
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- MODALE IMPORT VIDÉO / MÉDIA LOCAL -->
+    <div class="modal-backdrop hidden" id="local-modal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="local-modal-title">
+        <div class="modal-header">
+          <h2 id="local-modal-title">Importer une vidéo ou un média local</h2>
+          <button class="btn-icon" id="btn-close-local-modal" aria-label="Fermer">&times;</button>
+        </div>
+
+        <form id="local-import-form" class="control-stack">
+          <div class="panel-actions">
+            <button type="button" class="btn btn-secondary" id="btn-browse-local-files">
+              Parcourir une vidéo / image...
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-browse-local-folder">
+              Parcourir un dossier HTML...
+            </button>
+          </div>
+
+          <label class="control-row">
+            <span>Chemin(s) local(aux) — un chemin par ligne</span>
+            <textarea
+              id="local-paths-input"
+              rows="3"
+              placeholder="/home/utilisateur/Vidéos/fond-anime.mp4"
+              required
+            ></textarea>
+          </label>
+
+          <label class="toggle-row">
+            <span>Copier dans la bibliothèque Driftely (recommandé)</span>
+            <input type="checkbox" id="local-copy-library" checked />
+          </label>
+
+          <label class="toggle-row">
+            <span>Appliquer immédiatement sur l'écran cible</span>
+            <input type="checkbox" id="local-auto-apply" checked />
+          </label>
+
+          <label class="control-row">
+            <span>Adaptation au format de l'écran du PC (<strong id="local-screen-format-label">1920×1080</strong>)</span>
+            <select id="local-adapt-mode">
+              <option value="none">Lecture adaptative temps réel (sans ré-encodage)</option>
+              <option value="auto_if_needed">Adapter automatiquement via ffmpeg si le format diffère</option>
+              <option value="blur_fill">Ré-encoder avec fond flouté au format de l'écran</option>
+              <option value="crop_fill">Ré-encoder en recadrage plein écran</option>
+            </select>
+          </label>
+
+          <div class="progress-box hidden" id="local-progress-box">
+            <div class="progress-bar">
+              <div class="progress-fill" id="local-progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="progress-label" id="local-progress-label">Importation...</div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="btn-cancel-local-modal">Annuler</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-local">Importer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODALE ADAPTATION FORMAT VIDÉO -->
+    <div class="modal-backdrop hidden" id="adapt-modal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="adapt-modal-title">
+        <div class="modal-header">
+          <h2 id="adapt-modal-title">Adapter la vidéo au format de l'écran</h2>
+          <button class="btn-icon" id="btn-close-adapt-modal" aria-label="Fermer">&times;</button>
+        </div>
+
+        <form id="adapt-form" class="control-stack">
+          <div class="info-card">
+            <div>
+              <strong id="adapt-item-title">Vidéo</strong>
+              <small id="adapt-format-comparison">Source vs écran</small>
+            </div>
+          </div>
+
+          <label class="control-row">
+            <span>Stratégie d'adaptation</span>
+            <select id="adapt-strategy">
+              <option value="auto">Automatique selon le ratio de l'écran (recommandé)</option>
+              <option value="blur_fill">Fond flouté + vidéo complète (idéal portrait / 4:3)</option>
+              <option value="crop_fill">Recadrage plein écran (remplit tout l'écran)</option>
+              <option value="fit_pad">Ajuster avec bordures sombres</option>
+              <option value="stretch">Étirer exactement aux dimensions de l'écran</option>
+              <option value="optimize_codec">Optimiser codec H.264 / résolution sans recadrage</option>
+            </select>
+          </label>
+
+          <label class="toggle-row">
+            <span>Appliquer la vidéo adaptée sur l'écran cible</span>
+            <input type="checkbox" id="adapt-apply-after" checked />
+          </label>
+
+          <label class="toggle-row">
+            <span>Remplacer l'original dans la bibliothèque</span>
+            <input type="checkbox" id="adapt-replace-original" />
+          </label>
+
+          <div class="progress-box hidden" id="adapt-progress-box">
+            <div class="progress-bar">
+              <div class="progress-fill" id="adapt-progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="progress-label" id="adapt-progress-label">Préparation ffmpeg...</div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="btn-cancel-adapt-modal">Annuler</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-adapt">Adapter maintenant</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODALE IMPORT URL / YOUTUBE -->
+    <div class="modal-backdrop hidden" id="url-modal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="url-modal-title">
+        <div class="modal-header">
+          <h2 id="url-modal-title">Importer depuis YouTube, une URL vidéo ou Web</h2>
+          <button class="btn-icon" id="btn-close-url-modal" aria-label="Fermer">&times;</button>
+        </div>
+
+        <form id="url-import-form" class="control-stack">
+          <label class="control-row">
+            <span>URL source</span>
+            <input type="url" id="url-input" placeholder="https://www.youtube.com/watch?v=..." required />
+          </label>
+
+          <label class="control-row">
+            <span>Mode d'import</span>
+            <select id="url-mode">
+              <option value="download">Télécharger la vidéo en local via yt-dlp (recommandé)</option>
+              <option value="stream">Flux vidéo direct via yt-dlp</option>
+              <option value="web_page">Page Web / Shader interactif</option>
+            </select>
+          </label>
+
+          <div class="progress-box hidden" id="url-progress-box">
+            <div class="progress-bar">
+              <div class="progress-fill" id="url-progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="progress-label" id="url-progress-label">Initialisation...</div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="btn-cancel-url-modal">Annuler</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-url">Importer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- OVERLAY DRAG & DROP -->
+    <div class="drop-overlay hidden" id="drop-overlay">
+      <div class="drop-card">
+        <strong>Déposez vos vidéos ou dossiers HTML ici</strong>
+        <span>MP4, WebM, MKV, HTML, ZIP ou images pris en charge</span>
+      </div>
+    </div>
+
+    <div class="toast hidden" id="toast"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

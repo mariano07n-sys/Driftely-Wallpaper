@@ -1,0 +1,17 @@
+[package]
+name = "driftely-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+driftely-core = { path = "../../crates/driftely-core" }
+driftely-kde = { path = "../../crates/driftely-kde" }
+serde.workspace = true
+serde_json.workspace = true
+tauri.workspace = true
+tokio.workspace = true

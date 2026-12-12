@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Driftely Wallpaper
+GenericName=Animated Wallpaper Manager
+GenericName[fr]=Gestionnaire de fonds d'écran animés
+Comment=Video, YouTube, and interactive Web wallpaper manager for KDE Plasma 6
+Comment[fr]=Fonds d'écran vidéo, flux et pages web animées pour KDE Plasma 6
+Exec=/usr/bin/driftely-ui
+Icon=driftely
+Terminal=false
+Categories=Utility;AudioVideo;Qt;KDE;
+StartupWMClass=driftely-ui
+Keywords=wallpaper;video;kde;plasma;animated;
