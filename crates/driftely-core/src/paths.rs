@@ -9,6 +9,7 @@ pub struct DriftelyPaths {
     pub config_dir: PathBuf,
     pub wallpapers_dir: PathBuf,
     pub thumbnails_dir: PathBuf,
+    pub live_dir: PathBuf,
     pub library_file: PathBuf,
     pub config_file: PathBuf,
 }
@@ -28,6 +29,7 @@ impl DriftelyPaths {
             config_dir: config_dir.to_path_buf(),
             wallpapers_dir: data_dir.join("wallpapers"),
             thumbnails_dir: data_dir.join("thumbnails"),
+            live_dir: data_dir.join("live"),
             library_file: data_dir.join("library.json"),
             config_file: config_dir.join("config.toml"),
         }
@@ -39,6 +41,7 @@ impl DriftelyPaths {
         fs::create_dir_all(&self.config_dir)?;
         fs::create_dir_all(&self.wallpapers_dir)?;
         fs::create_dir_all(&self.thumbnails_dir)?;
+        fs::create_dir_all(&self.live_dir)?;
         Ok(())
     }
 }

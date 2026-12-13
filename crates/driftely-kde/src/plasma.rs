@@ -1,10 +1,14 @@
 use anyhow::{Context, Result, anyhow};
 use dbus::blocking::Connection;
-use driftely_core::{AppConfig, FillMode, PauseEvaluator, ScreenAssignment, SystemSignals};
+use driftely_core::{AppConfig, DriftelyPaths, FillMode, PauseEvaluator, ScreenAssignment, SystemSignals};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::Duration;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+static LIVE_SEQ_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 pub const DRIFTELY_PLUGIN_ID: &str = "org.driftely.wallpaper";
 pub const KWIN_WATCHER_ID: &str = "driftely-fullscreen-watcher";
@@ -61,6 +65,7 @@ impl PlasmaController {
     ) -> Result<()> {
         let script = build_apply_assignment_script(target_screen, assignment);
         evaluate_plasma_script(&script)?;
+        let _ = sync_live_state();
         Ok(())
     }
 
@@ -68,6 +73,7 @@ impl PlasmaController {
     pub fn set_paused(target_screen: Option<i32>, paused: bool) -> Result<()> {
         let script = build_set_paused_script(target_screen, paused);
         evaluate_plasma_script(&script)?;
+        let _ = sync_live_state();
         Ok(())
     }
 
@@ -89,6 +95,7 @@ impl PlasmaController {
             web_interactive,
         );
         evaluate_plasma_script(&script)?;
+        let _ = sync_live_state();
         Ok(())
     }
 
@@ -140,6 +147,71 @@ pub fn assignment_needs_restore(screen: &PlasmaScreen, assignment: &ScreenAssign
         || screen.media_source != assignment.source
         || screen.wallpaper_type != assignment.kind.as_plasma_str()
         || screen.fill_mode != assignment.fill_mode.as_i32()
+}
+
+#[derive(Debug, Serialize)]
+struct LiveStateSnapshot<'a> {
+    seq: String,
+    screens: BTreeMap<String, &'a PlasmaScreen>,
+    geometry: BTreeMap<String, &'a PlasmaScreen>,
+    by_size: BTreeMap<String, &'a PlasmaScreen>,
+}
+
+/// Captures active Plasma containment states and notifies QML `FolderListModel` watchers immediately.
+pub fn sync_live_state() -> Result<()> {
+    let screens = PlasmaController::list_screens()?;
+    let paths = DriftelyPaths::resolve();
+    write_live_state_snapshot(&paths.live_dir, &screens)
+}
+
+/// Writes `state.json` and rotates `rev-<seq>.sig` in `live_dir` for zero-flicker QML live reload.
+pub fn write_live_state_snapshot(live_dir: &Path, screens: &[PlasmaScreen]) -> Result<()> {
+    std::fs::create_dir_all(live_dir)?;
+    let epoch_ms = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+    let bump = LIVE_SEQ_COUNTER.fetch_add(1, Ordering::Relaxed);
+    let seq = format!("{epoch_ms}-{bump}");
+
+    let mut by_screen = BTreeMap::new();
+    let mut by_geo = BTreeMap::new();
+    let mut by_size = BTreeMap::new();
+    for s in screens {
+        by_screen.insert(s.screen.to_string(), s);
+        by_geo.insert(s.geometry_key.clone(), s);
+        by_size.insert(format!("{}x{}", s.width, s.height), s);
+    }
+
+    let snapshot = LiveStateSnapshot {
+        seq: seq.clone(),
+        screens: by_screen,
+        geometry: by_geo,
+        by_size,
+    };
+    let json_bytes = serde_json::to_vec_pretty(&snapshot)?;
+    let tmp_path = live_dir.join(format!(".state.json.tmp-{seq}"));
+    let target_path = live_dir.join("state.json");
+    std::fs::write(&tmp_path, &json_bytes)?;
+    std::fs::rename(&tmp_path, &target_path)?;
+
+    let new_sig_name = format!("rev-{seq}.sig");
+    let new_sig_path = live_dir.join(&new_sig_name);
+    std::fs::write(&new_sig_path, seq.as_bytes())?;
+
+    if let Ok(entries) = std::fs::read_dir(live_dir) {
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            let name_str = name.to_string_lossy();
+            if name_str.starts_with("rev-")
+                && name_str.ends_with(".sig")
+                && name_str != new_sig_name
+            {
+                let _ = std::fs::remove_file(entry.path());
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Executes a PlasmaShell JavaScript snippet over D-Bus and returns stdout printed by `print(...)`.
@@ -423,5 +495,18 @@ mod tests {
             web_interactive: false,
         };
         assert!(assignment_needs_restore(&screen, &assignment));
+
+        let temp_live = std::env::temp_dir().join(format!("driftely-live-test-{}", std::process::id()));
+        write_live_state_snapshot(&temp_live, &[screen.clone()]).unwrap();
+        write_live_state_snapshot(&temp_live, &[screen]).unwrap();
+        let state_raw = std::fs::read_to_string(temp_live.join("state.json")).unwrap();
+        assert!(state_raw.contains("0,0,1920x1080"));
+        let sig_count = std::fs::read_dir(&temp_live)
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().starts_with("rev-"))
+            .count();
+        assert_eq!(sig_count, 1);
+        let _ = std::fs::remove_dir_all(temp_live);
     }
 }

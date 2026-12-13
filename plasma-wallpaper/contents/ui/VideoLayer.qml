@@ -17,6 +17,7 @@ Item {
     property bool loopEnabled: true
     property int fillMode: 4
     property string errorMessage: ""
+    property bool needsPreviewFrame: false
 
     readonly property real nativeWidth: videoOut.sourceRect.width
     readonly property real nativeHeight: videoOut.sourceRect.height
@@ -57,7 +58,7 @@ Item {
             player.stop();
             return;
         }
-        if (root.paused) {
+        if (root.paused && !root.needsPreviewFrame) {
             if (player.playbackState === MediaPlayer.PlayingState) {
                 player.pause();
             }
@@ -71,20 +72,28 @@ Item {
     onSourceChanged: {
         errorMessage = "";
         const targetUrl = resolvedSourceUrl(source);
+        player.stop();
         if (targetUrl.length === 0) {
-            player.stop();
+            needsPreviewFrame = false;
             player.source = "";
         } else {
+            needsPreviewFrame = root.paused;
             player.source = targetUrl;
             syncPlayback();
         }
     }
 
-    onPausedChanged: syncPlayback()
+    onPausedChanged: {
+        if (!root.paused) {
+            needsPreviewFrame = false;
+        }
+        syncPlayback();
+    }
 
     Component.onCompleted: {
         const targetUrl = resolvedSourceUrl(root.source);
         if (targetUrl.length > 0) {
+            needsPreviewFrame = root.paused;
             player.source = targetUrl;
             syncPlayback();
         }
@@ -96,7 +105,7 @@ Item {
 
     AudioOutput {
         id: audioOut
-        muted: root.muted
+        muted: root.muted || (root.paused && root.needsPreviewFrame)
         volume: Math.max(0.0, Math.min(1.0, root.volume))
     }
 
@@ -104,11 +113,12 @@ Item {
         id: player
         audioOutput: audioOut
         videoOutput: videoOut
-        autoPlay: !root.paused
+        autoPlay: !root.paused || root.needsPreviewFrame
         loops: root.loopEnabled ? MediaPlayer.Infinite : 1
         playbackRate: Math.max(0.25, Math.min(4.0, root.playbackRate))
 
         onErrorOccurred: (error, errorString) => {
+            root.needsPreviewFrame = false;
             root.errorMessage = errorString || "Erreur de lecture vidéo";
         }
 
@@ -119,6 +129,23 @@ Item {
             } else if (mediaStatus === MediaPlayer.EndOfMedia && root.loopEnabled && !root.paused) {
                 player.position = 0;
                 player.play();
+            }
+        }
+
+        onPositionChanged: {
+            if (root.paused && root.needsPreviewFrame && player.position > 0) {
+                root.needsPreviewFrame = false;
+                player.pause();
+            }
+        }
+    }
+
+    Connections {
+        target: videoOut
+        function onSourceRectChanged() {
+            if (root.paused && root.needsPreviewFrame && videoOut.sourceRect.width > 0) {
+                root.needsPreviewFrame = false;
+                player.pause();
             }
         }
     }

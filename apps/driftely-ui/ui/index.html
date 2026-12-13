@@ -82,6 +82,14 @@
           <button class="btn btn-primary" id="btn-install-plugins-banner">Installer maintenant</button>
         </div>
 
+        <div class="banner hidden" id="auto-pause-banner">
+          <div>
+            <strong id="auto-pause-title">Lecture en pause automatique</strong>
+            <span id="auto-pause-desc">La lecture vidéo est suspendue selon vos règles système.</span>
+          </div>
+          <button class="btn btn-secondary hidden" id="btn-auto-pause-action">Autoriser sur batterie</button>
+        </div>
+
         <main class="main-area">
           <!-- VUE BIBLIOTHEQUE -->
           <section class="view active" id="view-library">
@@ -176,7 +184,7 @@
                   </label>
                   <label class="toggle-row">
                     <span>Mettre en pause sur batterie (UPower)</span>
-                    <input type="checkbox" id="set-pause-battery" checked />
+                    <input type="checkbox" id="set-pause-battery" />
                   </label>
                   <label class="toggle-row">
                     <span>Mettre en pause lorsque l'écran est verrouillé</span>

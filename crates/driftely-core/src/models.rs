@@ -150,7 +150,7 @@ impl Default for PausePolicy {
         Self {
             pause_on_fullscreen: true,
             pause_on_maximized: false,
-            pause_on_battery: true,
+            pause_on_battery: false,
             pause_on_screen_lock: true,
         }
     }

@@ -40,6 +40,10 @@ const els = {
   pluginStatusPill: document.getElementById("plugin-status-pill"),
   daemonStatusPill: document.getElementById("daemon-status-pill"),
   pluginBanner: document.getElementById("plugin-banner"),
+  autoPauseBanner: document.getElementById("auto-pause-banner"),
+  autoPauseTitle: document.getElementById("auto-pause-title"),
+  autoPauseDesc: document.getElementById("auto-pause-desc"),
+  btnAutoPauseAction: document.getElementById("btn-auto-pause-action"),
   grid: document.getElementById("wallpaper-grid"),
   libraryEmpty: document.getElementById("library-empty"),
   searchInput: document.getElementById("search-input"),
@@ -220,15 +224,48 @@ function renderStatus() {
   }
 
   const d = b.daemon_status;
+  const reason = d?.active_pause_reason || null;
   if (d?.paused_screens?.length) {
-    els.daemonStatusPill.textContent = `Pause auto (${d.paused_screens.length} écran)`;
+    const reasonLabel =
+      reason === "battery"
+        ? "Batterie"
+        : reason === "fullscreen"
+          ? "Plein écran"
+          : reason === "maximized"
+            ? "Fenêtre maximisée"
+            : reason === "screen_locked"
+              ? "Session verrouillée"
+              : reason === "manual"
+                ? "Manuelle"
+                : `${d.paused_screens.length} écran`;
+    els.daemonStatusPill.textContent = `Pause auto • ${reasonLabel}`;
     els.daemonStatusPill.className = "status-pill warn";
-  } else if (d?.kwin_watcher_active) {
-    els.daemonStatusPill.textContent = d.on_battery ? "KWin actif • Batterie" : "KWin actif • Lecture";
-    els.daemonStatusPill.className = "status-pill ok";
+
+    if (reason === "battery") {
+      els.autoPauseTitle.textContent = "Lecture vidéo en pause (PC sur batterie)";
+      els.autoPauseDesc.textContent =
+        "La règle « Mettre en pause sur batterie » suspend le fond d'écran animé lorsqu'il n'est pas branché.";
+      els.btnAutoPauseAction.textContent = "Autoriser la lecture sur batterie";
+      els.btnAutoPauseAction.classList.remove("hidden");
+      els.autoPauseBanner.classList.remove("hidden");
+    } else if (reason === "fullscreen" || reason === "maximized") {
+      els.autoPauseTitle.textContent = `Lecture en pause (${reasonLabel})`;
+      els.autoPauseDesc.textContent =
+        "Le fond d'écran reprendra automatiquement dès que la fenêtre concernée sera réduite ou fermée.";
+      els.btnAutoPauseAction.classList.add("hidden");
+      els.autoPauseBanner.classList.remove("hidden");
+    } else {
+      els.autoPauseBanner.classList.add("hidden");
+    }
   } else {
-    els.daemonStatusPill.textContent = "Watcher KWin en attente";
-    els.daemonStatusPill.className = "status-pill muted";
+    els.autoPauseBanner.classList.add("hidden");
+    if (d?.kwin_watcher_active) {
+      els.daemonStatusPill.textContent = d.on_battery ? "KWin actif • Batterie" : "KWin actif • Lecture";
+      els.daemonStatusPill.className = "status-pill ok";
+    } else {
+      els.daemonStatusPill.textContent = "Watcher KWin en attente";
+      els.daemonStatusPill.className = "status-pill muted";
+    }
   }
 
   els.btnPauseToggle.textContent = isTargetPaused() ? "Reprendre la lecture" : "Mettre en pause";
@@ -601,6 +638,26 @@ function wireEvents() {
 
   document.getElementById("btn-install-plugins").addEventListener("click", installPlugins);
   document.getElementById("btn-install-plugins-banner").addEventListener("click", installPlugins);
+  els.btnAutoPauseAction.addEventListener("click", async () => {
+    const cfg = state.bootstrap?.config;
+    if (!cfg) return;
+    try {
+      state.bootstrap.config = await invoke("update_settings", {
+        pausePolicy: {
+          ...cfg.pause_policy,
+          pause_on_battery: false,
+        },
+        minimizeToTray: cfg.minimize_to_tray,
+        autostart: cfg.autostart,
+        startupRestore: cfg.startup_restore,
+        downloadQuality: cfg.download_quality,
+      });
+      await refreshBootstrap();
+      showToast("Lecture sur batterie autorisée — reprise en direct");
+    } catch (err) {
+      showToast(`Erreur mise à jour : ${err}`);
+    }
+  });
   document.getElementById("btn-restore-now").addEventListener("click", async () => {
     try {
       const count = await invoke("restore_wallpapers_now");
@@ -834,3 +891,9 @@ function wireEvents() {
 
 wireEvents();
 refreshBootstrap();
+setTimeout(refreshBootstrap, 500);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    refreshBootstrap();
+  }
+});

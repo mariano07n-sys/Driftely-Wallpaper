@@ -503,13 +503,13 @@ fn parse_screen_target(raw: &str) -> Result<Option<i32>, String> {
 }
 
 fn notify_daemon(state: &State<'_, AppState>, reload: bool) {
-    if let Ok(guard) = state.daemon.lock() {
-        if let Some(handle) = guard.as_ref() {
-            if reload {
-                handle.reload_config();
-            } else {
-                handle.reevaluate();
-            }
+    let handle = state.daemon.lock().ok().and_then(|guard| guard.clone());
+    if let Some(handle) = handle {
+        let timeout = std::time::Duration::from_millis(500);
+        if reload {
+            handle.reload_config_and_wait(timeout);
+        } else {
+            handle.reevaluate_and_wait(timeout);
         }
     }
 }

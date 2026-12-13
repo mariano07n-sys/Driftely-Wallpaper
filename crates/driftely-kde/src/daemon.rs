@@ -5,12 +5,13 @@ use dbus::blocking::stdintf::org_freedesktop_dbus::{Properties, PropertiesProper
 use dbus::channel::{MatchingReceiver, Sender};
 use dbus::message::MatchRule;
 use driftely_core::{
-    AppConfig, DriftelyPaths, DriftelyStore, PauseEvaluator, ScreenAssignment, SystemSignals,
+    AppConfig, DriftelyPaths, DriftelyStore, PauseEvaluator, PauseReason, ScreenAssignment,
+    SystemSignals,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, mpsc as std_mpsc};
 use std::time::Duration;
 use tokio::sync::mpsc;
 
@@ -28,8 +29,8 @@ struct KWinWindowPayload {
 /// Commands sent from the UI or CLI to the background KDE watcher daemon.
 #[derive(Debug, Clone)]
 pub enum DaemonCommand {
-    ReloadConfig,
-    ForceReevaluate,
+    ReloadConfig(Option<std_mpsc::SyncSender<()>>),
+    ForceReevaluate(Option<std_mpsc::SyncSender<()>>),
     Shutdown,
 }
 
@@ -43,6 +44,7 @@ pub struct DaemonStatus {
     pub fullscreen_screens: Vec<String>,
     pub maximized_screens: Vec<String>,
     pub paused_screens: Vec<i32>,
+    pub active_pause_reason: Option<PauseReason>,
 }
 
 #[derive(Clone)]
@@ -53,11 +55,25 @@ pub struct DaemonHandle {
 
 impl DaemonHandle {
     pub fn reload_config(&self) {
-        let _ = self.cmd_tx.send(DaemonCommand::ReloadConfig);
+        let _ = self.cmd_tx.send(DaemonCommand::ReloadConfig(None));
+    }
+
+    pub fn reload_config_and_wait(&self, timeout: Duration) {
+        let (tx, rx) = std_mpsc::sync_channel(1);
+        if self.cmd_tx.send(DaemonCommand::ReloadConfig(Some(tx))).is_ok() {
+            let _ = rx.recv_timeout(timeout);
+        }
     }
 
     pub fn reevaluate(&self) {
-        let _ = self.cmd_tx.send(DaemonCommand::ForceReevaluate);
+        let _ = self.cmd_tx.send(DaemonCommand::ForceReevaluate(None));
+    }
+
+    pub fn reevaluate_and_wait(&self, timeout: Duration) {
+        let (tx, rx) = std_mpsc::sync_channel(1);
+        if self.cmd_tx.send(DaemonCommand::ForceReevaluate(Some(tx))).is_ok() {
+            let _ = rx.recv_timeout(timeout);
+        }
     }
 
     pub fn shutdown(&self) {
@@ -167,6 +183,9 @@ pub fn spawn_daemon(paths: DriftelyPaths) -> DaemonHandle {
                 if let Ok(mut s) = signals.lock() {
                     s.on_battery = on_battery;
                 }
+                if let Ok(mut st) = status_clone.lock() {
+                    st.on_battery = on_battery;
+                }
             }
 
             let sig_bat_ref = Arc::clone(&signals);
@@ -197,29 +216,27 @@ pub fn spawn_daemon(paths: DriftelyPaths) -> DaemonHandle {
         }
 
         loop {
-            if let Some(ref conn) = session_conn {
-                let _ = conn.process(Duration::from_millis(120));
-            } else {
-                std::thread::sleep(Duration::from_millis(120));
-            }
-            if let Some(ref sys_conn) = system_conn {
-                let _ = sys_conn.process(Duration::from_millis(10));
-            }
-
+            let mut ack_waiters: Vec<std_mpsc::SyncSender<()>> = Vec::new();
             let mut should_shutdown = false;
             while let Ok(cmd) = cmd_rx.try_recv() {
                 match cmd {
-                    DaemonCommand::ReloadConfig => {
+                    DaemonCommand::ReloadConfig(ack) => {
                         if let Ok(fresh) = store.load_config() {
                             config = fresh;
                         }
                         if let Ok(mut d) = dirty.lock() {
                             *d = true;
                         }
+                        if let Some(tx) = ack {
+                            ack_waiters.push(tx);
+                        }
                     }
-                    DaemonCommand::ForceReevaluate => {
+                    DaemonCommand::ForceReevaluate(ack) => {
                         if let Ok(mut d) = dirty.lock() {
                             *d = true;
+                        }
+                        if let Some(tx) = ack {
+                            ack_waiters.push(tx);
                         }
                     }
                     DaemonCommand::Shutdown => {
@@ -228,13 +245,16 @@ pub fn spawn_daemon(paths: DriftelyPaths) -> DaemonHandle {
                 }
             }
             if should_shutdown {
+                for tx in ack_waiters {
+                    let _ = tx.send(());
+                }
                 let _ = unload_kwin_watcher();
                 break;
             }
 
             if !kwin_active {
                 kwin_retry_ticks = kwin_retry_ticks.saturating_add(1);
-                if kwin_retry_ticks % 16 == 0 && kwin_retry_ticks <= 16 * 30 {
+                if kwin_retry_ticks % 32 == 0 && kwin_retry_ticks <= 32 * 30 {
                     if let Some(path) = kwin_script_file.as_deref() {
                         if load_kwin_watcher(path).is_ok() {
                             kwin_active = true;
@@ -253,7 +273,7 @@ pub fn spawn_daemon(paths: DriftelyPaths) -> DaemonHandle {
                 plasma_retry_ticks = plasma_retry_ticks.saturating_add(1);
             }
 
-            if startup_restore_pending && (plasma_retry_ticks == 1 || plasma_retry_ticks % 12 == 0) {
+            if startup_restore_pending && (plasma_retry_ticks == 1 || plasma_retry_ticks % 24 == 0) {
                 let current_signals = signals.lock().map(|s| s.clone()).unwrap_or_default();
                 if PlasmaController::restore_saved_wallpapers(&config, &current_signals).is_ok() {
                     startup_restore_pending = false;
@@ -276,7 +296,7 @@ pub fn spawn_daemon(paths: DriftelyPaths) -> DaemonHandle {
                 })
                 .unwrap_or(false);
 
-            if pause_eval_retry_pending && plasma_retry_ticks % 12 == 0 {
+            if pause_eval_retry_pending && plasma_retry_ticks % 24 == 0 {
                 needs_eval = true;
             }
 
@@ -284,7 +304,7 @@ pub fn spawn_daemon(paths: DriftelyPaths) -> DaemonHandle {
                 let current_signals = signals.lock().map(|s| s.clone()).unwrap_or_default();
                 match apply_effective_pause_states(&config, &current_signals, &mut last_paused_map)
                 {
-                    Ok(paused_screens) => {
+                    Ok((paused_screens, active_pause_reason)) => {
                         pause_eval_retry_pending = false;
                         if let Ok(mut st) = status_clone.lock() {
                             st.on_battery = current_signals.on_battery;
@@ -294,6 +314,7 @@ pub fn spawn_daemon(paths: DriftelyPaths) -> DaemonHandle {
                             st.maximized_screens =
                                 current_signals.maximized_screens.into_iter().collect();
                             st.paused_screens = paused_screens;
+                            st.active_pause_reason = active_pause_reason;
                         }
                     }
                     Err(_) => {
@@ -301,6 +322,19 @@ pub fn spawn_daemon(paths: DriftelyPaths) -> DaemonHandle {
                         pause_eval_retry_pending = true;
                     }
                 }
+            }
+
+            for tx in ack_waiters {
+                let _ = tx.send(());
+            }
+
+            if let Some(ref conn) = session_conn {
+                let _ = conn.process(Duration::from_millis(50));
+            } else {
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            if let Some(ref sys_conn) = system_conn {
+                let _ = sys_conn.process(Duration::from_millis(10));
             }
         }
     });
@@ -312,10 +346,11 @@ fn apply_effective_pause_states(
     config: &AppConfig,
     signals: &SystemSignals,
     last_paused_map: &mut HashMap<i32, bool>,
-) -> anyhow::Result<Vec<i32>> {
+) -> anyhow::Result<(Vec<i32>, Option<PauseReason>)> {
     let screens = PlasmaController::list_screens()?;
     let mut paused_screens = Vec::new();
     let mut active_indices = HashSet::new();
+    let mut primary_reason: Option<PauseReason> = None;
 
     for screen in &screens {
         if screen.wallpaper_plugin != crate::plasma::DRIFTELY_PLUGIN_ID {
@@ -341,6 +376,9 @@ fn apply_effective_pause_states(
 
         if effective.paused {
             paused_screens.push(screen.screen);
+            if primary_reason.is_none() {
+                primary_reason = effective.reason;
+            }
         }
 
         let changed = last_paused_map
@@ -359,7 +397,7 @@ fn apply_effective_pause_states(
     }
 
     last_paused_map.retain(|idx, _| active_indices.contains(idx));
-    Ok(paused_screens)
+    Ok((paused_screens, primary_reason))
 }
 
 fn find_kwin_main_js() -> Option<PathBuf> {
