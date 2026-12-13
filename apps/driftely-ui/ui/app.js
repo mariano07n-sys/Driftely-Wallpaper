@@ -40,15 +40,10 @@ const els = {
   pluginStatusPill: document.getElementById("plugin-status-pill"),
   daemonStatusPill: document.getElementById("daemon-status-pill"),
   pluginBanner: document.getElementById("plugin-banner"),
-  autoPauseBanner: document.getElementById("auto-pause-banner"),
-  autoPauseTitle: document.getElementById("auto-pause-title"),
-  autoPauseDesc: document.getElementById("auto-pause-desc"),
-  btnAutoPauseAction: document.getElementById("btn-auto-pause-action"),
   grid: document.getElementById("wallpaper-grid"),
   libraryEmpty: document.getElementById("library-empty"),
   searchInput: document.getElementById("search-input"),
   filterPills: document.querySelectorAll(".pill"),
-  btnPauseToggle: document.getElementById("btn-pause-toggle"),
   ctrlFill: document.getElementById("ctrl-fill"),
   ctrlMuted: document.getElementById("ctrl-muted"),
   ctrlVolume: document.getElementById("ctrl-volume"),
@@ -58,10 +53,6 @@ const els = {
   ctrlWebInteractive: document.getElementById("ctrl-web-interactive"),
   screensList: document.getElementById("screens-list"),
   diagnosticsList: document.getElementById("diagnostics-list"),
-  setPauseFullscreen: document.getElementById("set-pause-fullscreen"),
-  setPauseMaximized: document.getElementById("set-pause-maximized"),
-  setPauseBattery: document.getElementById("set-pause-battery"),
-  setPauseLock: document.getElementById("set-pause-lock"),
   setMinimizeTray: document.getElementById("set-minimize-tray"),
   setAutostart: document.getElementById("set-autostart"),
   setStartupRestore: document.getElementById("set-startup-restore"),
@@ -195,11 +186,6 @@ function activeAssignmentForTarget() {
   return assignments[state.selectedScreen] || assignments.all || null;
 }
 
-function isTargetPaused() {
-  const a = activeAssignmentForTarget();
-  return Boolean(a?.manual_paused);
-}
-
 function switchView(viewName) {
   els.navButtons.forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.view === viewName);
@@ -224,51 +210,13 @@ function renderStatus() {
   }
 
   const d = b.daemon_status;
-  const reason = d?.active_pause_reason || null;
-  if (d?.paused_screens?.length) {
-    const reasonLabel =
-      reason === "battery"
-        ? "Batterie"
-        : reason === "fullscreen"
-          ? "Plein écran"
-          : reason === "maximized"
-            ? "Fenêtre maximisée"
-            : reason === "screen_locked"
-              ? "Session verrouillée"
-              : reason === "manual"
-                ? "Manuelle"
-                : `${d.paused_screens.length} écran`;
-    els.daemonStatusPill.textContent = `Pause auto • ${reasonLabel}`;
-    els.daemonStatusPill.className = "status-pill warn";
-
-    if (reason === "battery") {
-      els.autoPauseTitle.textContent = "Lecture vidéo en pause (PC sur batterie)";
-      els.autoPauseDesc.textContent =
-        "La règle « Mettre en pause sur batterie » suspend le fond d'écran animé lorsqu'il n'est pas branché.";
-      els.btnAutoPauseAction.textContent = "Autoriser la lecture sur batterie";
-      els.btnAutoPauseAction.classList.remove("hidden");
-      els.autoPauseBanner.classList.remove("hidden");
-    } else if (reason === "fullscreen" || reason === "maximized") {
-      els.autoPauseTitle.textContent = `Lecture en pause (${reasonLabel})`;
-      els.autoPauseDesc.textContent =
-        "Le fond d'écran reprendra automatiquement dès que la fenêtre concernée sera réduite ou fermée.";
-      els.btnAutoPauseAction.classList.add("hidden");
-      els.autoPauseBanner.classList.remove("hidden");
-    } else {
-      els.autoPauseBanner.classList.add("hidden");
-    }
+  if (d?.startup_restored) {
+    els.daemonStatusPill.textContent = "Lecture continue active";
+    els.daemonStatusPill.className = "status-pill ok";
   } else {
-    els.autoPauseBanner.classList.add("hidden");
-    if (d?.kwin_watcher_active) {
-      els.daemonStatusPill.textContent = d.on_battery ? "KWin actif • Batterie" : "KWin actif • Lecture";
-      els.daemonStatusPill.className = "status-pill ok";
-    } else {
-      els.daemonStatusPill.textContent = "Watcher KWin en attente";
-      els.daemonStatusPill.className = "status-pill muted";
-    }
+    els.daemonStatusPill.textContent = "Initialisation Plasma...";
+    els.daemonStatusPill.className = "status-pill muted";
   }
-
-  els.btnPauseToggle.textContent = isTargetPaused() ? "Reprendre la lecture" : "Mettre en pause";
 }
 
 function renderScreensDropdown() {
@@ -404,7 +352,7 @@ function renderControlsAndScreens() {
         <strong>Écran ${s.screen} — ${s.width}×${s.height} (${escapeHtml(ratio)} • ${orientation})</strong>
         <small>Plugin : ${escapeHtml(s.wallpaper_plugin)} • Source : ${escapeHtml(s.media_source || "aucune")}</small>
       </div>
-      <span class="tag ${isDriftely ? "ok" : "bad"}">${isDriftely ? (s.paused ? "En pause" : "Actif") : "Autre plugin"}</span>
+      <span class="tag ${isDriftely ? "ok" : "bad"}">${isDriftely ? "Actif" : "Autre plugin"}</span>
     `;
     els.screensList.appendChild(div);
   }
@@ -413,10 +361,6 @@ function renderControlsAndScreens() {
 function renderSettingsAndDiagnostics() {
   const cfg = state.bootstrap?.config;
   if (cfg) {
-    els.setPauseFullscreen.checked = cfg.pause_policy.pause_on_fullscreen;
-    els.setPauseMaximized.checked = cfg.pause_policy.pause_on_maximized;
-    els.setPauseBattery.checked = cfg.pause_policy.pause_on_battery;
-    els.setPauseLock.checked = cfg.pause_policy.pause_on_screen_lock;
     els.setMinimizeTray.checked = cfg.minimize_to_tray;
     els.setAutostart.checked = cfg.autostart;
     els.setStartupRestore.checked = cfg.startup_restore;
@@ -426,7 +370,6 @@ function renderSettingsAndDiagnostics() {
   const tools = state.bootstrap?.tools || {};
   const checks = [
     ["Plugin KDE Plasma (org.driftely.wallpaper)", state.bootstrap?.plugin_installed],
-    ["Script KWin 6 (driftely-fullscreen-watcher)", state.bootstrap?.kwin_installed],
     ["kpackagetool6", tools.kpackagetool6],
     ["ffmpeg / ffprobe (miniatures et adaptation format)", tools.ffmpeg && tools.ffprobe],
     ["yt-dlp (import YouTube / URL)", tools.yt_dlp],
@@ -511,7 +454,7 @@ async function installPlugins() {
   try {
     await invoke("install_kde_plugins");
     await refreshBootstrap();
-    showToast("Plugins Plasma 6 et KWin installés");
+    showToast("Plugin Plasma 6 installé");
   } catch (err) {
     showToast(`Échec installation KDE : ${err}`);
   }
@@ -638,26 +581,6 @@ function wireEvents() {
 
   document.getElementById("btn-install-plugins").addEventListener("click", installPlugins);
   document.getElementById("btn-install-plugins-banner").addEventListener("click", installPlugins);
-  els.btnAutoPauseAction.addEventListener("click", async () => {
-    const cfg = state.bootstrap?.config;
-    if (!cfg) return;
-    try {
-      state.bootstrap.config = await invoke("update_settings", {
-        pausePolicy: {
-          ...cfg.pause_policy,
-          pause_on_battery: false,
-        },
-        minimizeToTray: cfg.minimize_to_tray,
-        autostart: cfg.autostart,
-        startupRestore: cfg.startup_restore,
-        downloadQuality: cfg.download_quality,
-      });
-      await refreshBootstrap();
-      showToast("Lecture sur batterie autorisée — reprise en direct");
-    } catch (err) {
-      showToast(`Erreur mise à jour : ${err}`);
-    }
-  });
   document.getElementById("btn-restore-now").addEventListener("click", async () => {
     try {
       const count = await invoke("restore_wallpapers_now");
@@ -665,20 +588,6 @@ function wireEvents() {
       showToast(`Restauration terminée (${count} écran(s) mis à jour)`);
     } catch (err) {
       showToast(`Erreur restauration : ${err}`);
-    }
-  });
-
-  els.btnPauseToggle.addEventListener("click", async () => {
-    try {
-      const nextPaused = !isTargetPaused();
-      state.bootstrap.config = await invoke("set_manual_pause", {
-        screenTarget: state.selectedScreen,
-        paused: nextPaused,
-      });
-      await refreshBootstrap();
-      showToast(nextPaused ? "Fond d'écran mis en pause" : "Lecture reprise");
-    } catch (err) {
-      showToast(`Erreur lecture/pause : ${err}`);
     }
   });
 
@@ -701,12 +610,6 @@ function wireEvents() {
   document.getElementById("btn-save-settings").addEventListener("click", async () => {
     try {
       state.bootstrap.config = await invoke("update_settings", {
-        pausePolicy: {
-          pause_on_fullscreen: els.setPauseFullscreen.checked,
-          pause_on_maximized: els.setPauseMaximized.checked,
-          pause_on_battery: els.setPauseBattery.checked,
-          pause_on_screen_lock: els.setPauseLock.checked,
-        },
         minimizeToTray: els.setMinimizeTray.checked,
         autostart: els.setAutostart.checked,
         startupRestore: els.setStartupRestore.checked,
@@ -854,10 +757,6 @@ function wireEvents() {
       }
       els.adaptProgressLabel.textContent = payload.stage || "";
       els.localProgressLabel.textContent = payload.stage || "";
-    });
-
-    tauriEvent.listen("driftely://tray-pause", () => {
-      refreshBootstrap();
     });
   }
 

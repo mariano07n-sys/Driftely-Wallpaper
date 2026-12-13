@@ -3,12 +3,12 @@ use clap::{Parser, Subcommand, ValueEnum};
 use driftely_core::media::import_local_path;
 use driftely_core::ytdlp::{ImportProgress, import_url};
 use driftely_core::{
-    AdaptProgress, DriftelyPaths, DriftelyStore, FillMode, ScreenAssignment, SystemSignals,
-    UrlImportMode, VideoAdaptStrategy, WallpaperItem,
+    AdaptProgress, DriftelyPaths, DriftelyStore, FillMode, ScreenAssignment, UrlImportMode,
+    VideoAdaptStrategy, WallpaperItem,
 };
 use driftely_kde::{
-    PlasmaController, install_kpackages, resolve_repo_kwin_script_dir,
-    resolve_repo_wallpaper_dir, spawn_daemon, sync_autostart_desktop_entry,
+    PlasmaController, install_kpackages, resolve_repo_wallpaper_dir, spawn_daemon,
+    sync_autostart_desktop_entry,
 };
 use std::path::PathBuf;
 use tokio::sync::mpsc;
@@ -26,12 +26,10 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Commands {
-    /// Installe ou met à jour le plugin Plasma/Wallpaper et le script KWin 6
+    /// Installe ou met à jour le plugin Plasma/Wallpaper
     InstallPlugin {
         #[arg(long)]
         wallpaper_dir: Option<PathBuf>,
-        #[arg(long)]
-        kwin_script_dir: Option<PathBuf>,
     },
     /// Liste les écrans KDE Plasma détectés
     Screens {
@@ -71,16 +69,6 @@ enum Commands {
         #[arg(long)]
         interactive: Option<bool>,
     },
-    /// Met en pause la lecture
-    Pause {
-        #[arg(long, default_value = "all")]
-        screen: String,
-    },
-    /// Reprend la lecture
-    Resume {
-        #[arg(long, default_value = "all")]
-        screen: String,
-    },
     /// Restaure les fonds d'écran enregistrés sur les écrans Plasma
     Restore,
     /// Adapte une vidéo au format/résolution de l'écran du PC via ffmpeg
@@ -98,7 +86,7 @@ enum Commands {
         #[arg(long, conflicts_with = "enable")]
         disable: bool,
     },
-    /// Lance le daemon de pause intelligente (KWin, batterie, verrouillage)
+    /// Lance le daemon de restauration au démarrage KDE
     Daemon,
 }
 
@@ -181,15 +169,11 @@ async fn main() -> Result<()> {
     let store = DriftelyStore::new(paths.clone());
 
     match cli.command {
-        Commands::InstallPlugin {
-            wallpaper_dir,
-            kwin_script_dir,
-        } => {
+        Commands::InstallPlugin { wallpaper_dir } => {
             let wp = wallpaper_dir
                 .or_else(resolve_repo_wallpaper_dir)
                 .ok_or_else(|| anyhow!("dossier plasma-wallpaper introuvable"))?;
-            let kw = kwin_script_dir.or_else(resolve_repo_kwin_script_dir);
-            install_kpackages(&wp, kw.as_deref())?;
+            install_kpackages(&wp)?;
             let cfg = store.load_config()?;
             if cfg.autostart {
                 let _ = sync_autostart_desktop_entry(true, None);
@@ -205,13 +189,12 @@ async fn main() -> Result<()> {
             } else {
                 for s in screens {
                     println!(
-                        "Écran {} ({}x{}) | plugin={} | type={} | paused={} | source={}",
+                        "Écran {} ({}x{}) | plugin={} | type={} | source={}",
                         s.screen,
                         s.width,
                         s.height,
                         s.wallpaper_plugin,
                         s.wallpaper_type,
-                        s.paused,
                         s.media_source
                     );
                 }
@@ -295,7 +278,6 @@ async fn main() -> Result<()> {
             if let Some(i) = interactive {
                 assignment.web_interactive = i;
             }
-            assignment.manual_paused = false;
 
             let target_idx = parse_screen_target(&screen)?;
             PlasmaController::apply_assignment(target_idx, &assignment)?;
@@ -306,18 +288,9 @@ async fn main() -> Result<()> {
             }
             println!("Fond d'écran appliqué ({}) sur écran '{}'.", item.title, screen);
         }
-        Commands::Pause { screen } => {
-            set_manual_pause(&store, &screen, true)?;
-            println!("Lecture mise en pause sur '{screen}'.");
-        }
-        Commands::Resume { screen } => {
-            set_manual_pause(&store, &screen, false)?;
-            println!("Lecture reprise sur '{screen}'.");
-        }
         Commands::Restore => {
             let cfg = store.load_config()?;
-            let restored =
-                PlasmaController::restore_saved_wallpapers(&cfg, &SystemSignals::default())?;
+            let restored = PlasmaController::restore_saved_wallpapers(&cfg)?;
             println!("Restauration terminée ({restored} écran(s) mis à jour).");
         }
         Commands::Adapt {
@@ -401,17 +374,6 @@ fn parse_screen_target(raw: &str) -> Result<Option<i32>> {
             .map_err(|_| anyhow!("cible écran invalide '{raw}' (attendu: entier ou 'all')"))?;
         Ok(Some(idx))
     }
-}
-
-fn set_manual_pause(store: &DriftelyStore, screen: &str, paused: bool) -> Result<()> {
-    let target_idx = parse_screen_target(screen)?;
-    PlasmaController::set_paused(target_idx, paused)?;
-    let mut cfg = store.load_config()?;
-    if let Some(assignment) = cfg.active_assignments.get_mut(screen) {
-        assignment.manual_paused = paused;
-        store.save_config(&cfg)?;
-    }
-    Ok(())
 }
 
 #[cfg(test)]

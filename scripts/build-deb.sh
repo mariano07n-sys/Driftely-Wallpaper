@@ -4,7 +4,7 @@ umask 0022
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PKG_NAME="driftely-wallpaper"
-VERSION="${1:-0.1.0}"
+VERSION="${1:-0.1.1}"
 ARCH="$(dpkg --print-architecture)"
 STAGE_DIR="$ROOT_DIR/target/deb-pkg/${PKG_NAME}_${VERSION}_${ARCH}"
 DIST_DIR="$ROOT_DIR/dist"
@@ -30,9 +30,7 @@ mkdir -p \
     "$STAGE_DIR/usr/lib/driftely" \
     "$STAGE_DIR/usr/share/applications" \
     "$STAGE_DIR/usr/share/driftely/plasma-wallpaper" \
-    "$STAGE_DIR/usr/share/driftely/kwin-script" \
     "$STAGE_DIR/usr/share/plasma/wallpapers/org.driftely.wallpaper" \
-    "$STAGE_DIR/usr/share/kwin/scripts/driftely-fullscreen-watcher" \
     "$STAGE_DIR/usr/share/icons/hicolor/128x128/apps" \
     "$STAGE_DIR/usr/share/icons/hicolor/32x32/apps" \
     "$STAGE_DIR/usr/share/doc/$PKG_NAME" \
@@ -48,8 +46,6 @@ chmod 0755 "$STAGE_DIR/usr/bin/driftely" "$STAGE_DIR/usr/bin/driftely-ui"
 
 cp -a "$ROOT_DIR/plasma-wallpaper/." "$STAGE_DIR/usr/share/plasma/wallpapers/org.driftely.wallpaper/"
 cp -a "$ROOT_DIR/plasma-wallpaper/." "$STAGE_DIR/usr/share/driftely/plasma-wallpaper/"
-cp -a "$ROOT_DIR/kwin-script/." "$STAGE_DIR/usr/share/kwin/scripts/driftely-fullscreen-watcher/"
-cp -a "$ROOT_DIR/kwin-script/." "$STAGE_DIR/usr/share/driftely/kwin-script/"
 
 install -m 0755 "$ROOT_DIR/packaging/deb/install-missing-deps.sh" "$STAGE_DIR/usr/lib/driftely/install-missing-deps.sh"
 install -m 0644 "$ROOT_DIR/packaging/deb/org.driftely.app.desktop" "$STAGE_DIR/usr/share/applications/org.driftely.app.desktop"
@@ -74,10 +70,9 @@ chmod 0644 "$STAGE_DIR/usr/share/doc/$PKG_NAME/copyright"
 cat >"$STAGE_DIR/usr/share/doc/$PKG_NAME/changelog" <<EOF
 driftely-wallpaper ($VERSION) unstable; urgency=medium
 
-  * Initial Debian package release with KDE Plasma 6 wallpaper plugin,
-    KWin 6 fullscreen watcher, startup auto-restore, local video import,
-    adaptive screen format scaling/transcoding, and background dependency
-    installation.
+  * Suppression du système de pause automatique et manuelle afin de garantir
+    le changement dynamique et continu des fonds d'écran en direct.
+  * Nettoyage des anciens scripts KWin ou surcharges locales du plugin Plasma.
 
  -- Driftely Contributors <maintainers@driftely.org>  $(date -R)
 EOF
@@ -102,10 +97,10 @@ Installed-Size: $INSTALLED_SIZE
 Depends: libc6, libgcc-s1, libstdc++6, libdbus-1-3, apt
 Recommends: libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0, libjavascriptcoregtk-4.1-0, libsoup-3.0-0, libglib2.0-0t64 | libglib2.0-0, libayatana-appindicator3-1 | libappindicator3-1, libcairo2, libpango-1.0-0, libgdk-pixbuf-2.0-0, ffmpeg, yt-dlp, kdialog, unzip, kpackagetool6, qml6-module-qtmultimedia, qml6-module-qtquick-effects, qml6-module-qtwebengine
 Description: Animated video and web wallpaper manager for KDE Plasma 6
- Driftely Wallpaper provides a native KDE Plasma 6 Wallpaper plugin, a KWin 6
- fullscreen/maximized window watcher, a CLI/daemon, and a Tauri companion app
- supporting local videos, YouTube/URL streams, HTML wallpapers, startup
- restoration, and automatic screen aspect-ratio adaptation.
+ Driftely Wallpaper provides a native KDE Plasma 6 Wallpaper plugin, a
+ CLI/daemon, and a Tauri companion app supporting live wallpaper switching,
+ local videos, YouTube/URL streams, HTML wallpapers, startup restoration,
+ and automatic screen aspect-ratio adaptation.
 EOF
 
 cat >"$STAGE_DIR/DEBIAN/conffiles" <<'EOF'
@@ -123,6 +118,14 @@ case "$1" in
         fi
         if command -v update-desktop-database >/dev/null 2>&1; then
             update-desktop-database -q /usr/share/applications || true
+        fi
+
+        if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
+            USER_HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6 || true)"
+            if [ -n "$USER_HOME" ] && [ -d "$USER_HOME" ]; then
+                rm -rf "$USER_HOME/.local/share/kwin/scripts/driftely-fullscreen-watcher"
+                rm -rf "$USER_HOME/.local/share/plasma/wallpapers/org.driftely.wallpaper"
+            fi
         fi
 
         if [ -x /usr/lib/driftely/install-missing-deps.sh ]; then

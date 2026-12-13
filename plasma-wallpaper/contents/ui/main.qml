@@ -46,9 +46,6 @@ WallpaperItem {
     readonly property bool loopValue: root.liveEntry
         ? Boolean(root.liveEntry.loop_enabled)
         : (root.configuration.Loop !== undefined ? Boolean(root.configuration.Loop) : true)
-    readonly property bool pausedValue: root.liveEntry
-        ? Boolean(root.liveEntry.paused)
-        : Boolean(root.configuration.Paused)
     readonly property bool webInteractiveValue: root.liveEntry
         ? Boolean(root.liveEntry.web_interactive)
         : Boolean(root.configuration.WebInteractive)
@@ -197,21 +194,10 @@ WallpaperItem {
         root.liveEntry = null;
         root.configuration.WallpaperType = detectTypeFromUrl(strUrl);
         root.configuration.MediaSource = strUrl;
-        root.configuration.Paused = false;
         root.configuration.writeConfig();
     }
 
     contextualActions: [
-        PlasmaCore.Action {
-            text: root.pausedValue ? "Reprendre le fond d'écran" : "Mettre en pause le fond d'écran"
-            icon.name: root.pausedValue ? "media-playback-start" : "media-playback-pause"
-            visible: root.hasMedia
-            onTriggered: {
-                root.liveEntry = null;
-                root.configuration.Paused = !root.pausedValue;
-                root.configuration.writeConfig();
-            }
-        },
         PlasmaCore.Action {
             text: root.mutedValue ? "Activer le son du fond d'écran" : "Couper le son du fond d'écran"
             icon.name: root.mutedValue ? "audio-volume-high" : "audio-volume-muted"
@@ -299,7 +285,6 @@ WallpaperItem {
                 return;
             }
             item.source = root.mediaSource;
-            item.paused = root.pausedValue;
             item.muted = root.mutedValue;
 
             if (root.mediaType === "video") {
@@ -317,12 +302,6 @@ WallpaperItem {
         target: mediaLoader.item
         property: "source"
         value: root.mediaSource
-        when: mediaLoader.status === Loader.Ready && mediaLoader.item !== null
-    }
-    Binding {
-        target: mediaLoader.item
-        property: "paused"
-        value: root.pausedValue
         when: mediaLoader.status === Loader.Ready && mediaLoader.item !== null
     }
     Binding {
@@ -364,7 +343,6 @@ WallpaperItem {
 
     onMediaTypeChanged: mediaLoader.syncLayerProperties()
     onMediaSourceChanged: mediaLoader.syncLayerProperties()
-    onPausedValueChanged: mediaLoader.syncLayerProperties()
     onMutedValueChanged: mediaLoader.syncLayerProperties()
     onVolumeValueChanged: mediaLoader.syncLayerProperties()
     onPlaybackRateValueChanged: mediaLoader.syncLayerProperties()

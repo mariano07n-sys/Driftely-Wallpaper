@@ -9,7 +9,6 @@ Item {
     id: root
 
     property string source: ""
-    property bool paused: false
     property bool muted: true
     property bool interactive: false
     property var webViewInstance: null
@@ -68,14 +67,11 @@ Item {
             webViewInstance.audioMuted = root.muted;
         }
         if (webViewInstance.lifecycleState !== undefined && typeof WebEngineView !== "undefined") {
-            webViewInstance.lifecycleState = root.paused
-                ? WebEngineView.LifecycleState.Frozen
-                : WebEngineView.LifecycleState.Active;
+            webViewInstance.lifecycleState = WebEngineView.LifecycleState.Active;
         }
     }
 
     onSourceChanged: ensureWebView()
-    onPausedChanged: syncState()
     onMutedChanged: syncState()
 
     Component.onCompleted: ensureWebView()

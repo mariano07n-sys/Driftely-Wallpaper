@@ -1,6 +1,6 @@
 use anyhow::{Context, Result, anyhow};
 use dbus::blocking::Connection;
-use driftely_core::{AppConfig, DriftelyPaths, FillMode, PauseEvaluator, ScreenAssignment, SystemSignals};
+use driftely_core::{AppConfig, DriftelyPaths, FillMode, ScreenAssignment};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -8,12 +8,11 @@ use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-static LIVE_SEQ_COUNTER: AtomicU64 = AtomicU64::new(0);
-
 pub const DRIFTELY_PLUGIN_ID: &str = "org.driftely.wallpaper";
 pub const KWIN_WATCHER_ID: &str = "driftely-fullscreen-watcher";
 
 const DBUS_TIMEOUT: Duration = Duration::from_secs(5);
+static LIVE_SEQ_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 /// Representation of a Plasma desktop containment and its Driftely wallpaper state.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -31,7 +30,6 @@ pub struct PlasmaScreen {
     pub volume: f64,
     pub playback_rate: f64,
     pub loop_enabled: bool,
-    pub paused: bool,
     pub web_interactive: bool,
 }
 
@@ -69,14 +67,6 @@ impl PlasmaController {
         Ok(())
     }
 
-    /// Updates only the `Paused` flag on one screen (`Some(n)`) or all screens (`None`).
-    pub fn set_paused(target_screen: Option<i32>, paused: bool) -> Result<()> {
-        let script = build_set_paused_script(target_screen, paused);
-        evaluate_plasma_script(&script)?;
-        let _ = sync_live_state();
-        Ok(())
-    }
-
     /// Updates audio/playback properties on active Driftely wallpapers without changing media source.
     pub fn update_controls(
         target_screen: Option<i32>,
@@ -100,7 +90,7 @@ impl PlasmaController {
     }
 
     /// Restores saved `active_assignments` onto Plasma screens that are not yet running their configured wallpaper.
-    pub fn restore_saved_wallpapers(config: &AppConfig, signals: &SystemSignals) -> Result<usize> {
+    pub fn restore_saved_wallpapers(config: &AppConfig) -> Result<usize> {
         if config.active_assignments.is_empty() {
             return Ok(0);
         }
@@ -123,17 +113,7 @@ impl PlasmaController {
                 continue;
             }
 
-            let mut resolved = base_assignment.clone();
-            let keys = screen.screen_match_keys();
-            let key_refs = [keys[0].as_str(), keys[1].as_str()];
-            let effective = PauseEvaluator::evaluate(
-                &config.pause_policy,
-                base_assignment,
-                &key_refs,
-                signals,
-            );
-            resolved.manual_paused = effective.paused;
-            Self::apply_assignment(Some(screen.screen), &resolved)?;
+            Self::apply_assignment(Some(screen.screen), base_assignment)?;
             applied += 1;
         }
 
@@ -250,7 +230,6 @@ for (var i = 0; i < ds.length; i++) {{
         volume: Number(d.readConfig("Volume", 0.0)),
         playback_rate: Number(d.readConfig("PlaybackRate", 1.0)),
         loop_enabled: String(d.readConfig("Loop", "true")) !== "false",
-        paused: String(d.readConfig("Paused", "false")) === "true",
         web_interactive: String(d.readConfig("WebInteractive", "false")) === "true"
     }});
 }}
@@ -288,7 +267,6 @@ for (var i = 0; i < ds.length; i++) {{
     d.writeConfig("Muted", {muted});
     d.writeConfig("PlaybackRate", {rate});
     d.writeConfig("Loop", {loop_enabled});
-    d.writeConfig("Paused", {paused});
     d.writeConfig("WebInteractive", {web_interactive});
     d.reloadConfig();
 }}
@@ -302,33 +280,7 @@ for (var i = 0; i < ds.length; i++) {{
         muted = assignment.muted,
         rate = assignment.playback_rate.clamp(0.25, 4.0),
         loop_enabled = assignment.loop_enabled,
-        paused = assignment.manual_paused,
         web_interactive = assignment.web_interactive,
-    )
-}
-
-/// Builds the PlasmaShell JS script updating only the `Paused` property on active Driftely desktops.
-pub fn build_set_paused_script(target_screen: Option<i32>, paused: bool) -> String {
-    let screen_cond = match target_screen {
-        Some(idx) => format!("d.screen === {idx}"),
-        None => "d.screen >= 0".to_string(),
-    };
-
-    format!(
-        r#"
-var ds = desktops();
-for (var i = 0; i < ds.length; i++) {{
-    var d = ds[i];
-    if (!({cond})) {{ continue; }}
-    if (d.wallpaperPlugin !== "{plugin}") {{ continue; }}
-    d.currentConfigGroup = ["Wallpaper", "{plugin}", "General"];
-    d.writeConfig("Paused", {paused});
-    d.reloadConfig();
-}}
-"#,
-        cond = screen_cond,
-        plugin = DRIFTELY_PLUGIN_ID,
-        paused = paused,
     )
 }
 
@@ -381,15 +333,9 @@ pub fn is_kpackage_installed(pkg_type: &str, plugin_id: &str) -> bool {
         .unwrap_or(false)
 }
 
-/// Installs or upgrades both the `Plasma/Wallpaper` plugin and optional `KWin/Script` using `kpackagetool6`.
-pub fn install_kpackages(wallpaper_dir: &Path, kwin_script_dir: Option<&Path>) -> Result<()> {
-    install_or_upgrade_kpackage("Plasma/Wallpaper", DRIFTELY_PLUGIN_ID, wallpaper_dir)?;
-    if let Some(kwin_dir) = kwin_script_dir {
-        if kwin_dir.exists() {
-            install_or_upgrade_kpackage("KWin/Script", KWIN_WATCHER_ID, kwin_dir)?;
-        }
-    }
-    Ok(())
+/// Installs or upgrades the `Plasma/Wallpaper` plugin using `kpackagetool6`.
+pub fn install_kpackages(wallpaper_dir: &Path) -> Result<()> {
+    install_or_upgrade_kpackage("Plasma/Wallpaper", DRIFTELY_PLUGIN_ID, wallpaper_dir)
 }
 
 fn install_or_upgrade_kpackage(pkg_type: &str, plugin_id: &str, dir: &Path) -> Result<()> {
@@ -425,11 +371,6 @@ fn install_or_upgrade_kpackage(pkg_type: &str, plugin_id: &str, dir: &Path) -> R
 /// Locates `plasma-wallpaper/` relative to current working directory or binary path.
 pub fn resolve_repo_wallpaper_dir() -> Option<PathBuf> {
     locate_relative_dir("plasma-wallpaper")
-}
-
-/// Locates `kwin-script/` relative to current working directory or binary path.
-pub fn resolve_repo_kwin_script_dir() -> Option<PathBuf> {
-    locate_relative_dir("kwin-script")
 }
 
 fn locate_relative_dir(name: &str) -> Option<PathBuf> {
@@ -473,10 +414,6 @@ mod tests {
         assert!(script.contains(r#"d.wallpaperPlugin = "org.driftely.wallpaper";"#));
         assert!(script.contains("d.reloadConfig();"));
 
-        let pause_script = build_set_paused_script(None, true);
-        assert!(pause_script.contains("d.screen >= 0"));
-        assert!(pause_script.contains(r#"d.writeConfig("Paused", true);"#));
-
         let screen = PlasmaScreen {
             containment_id: 1,
             screen: 0,
@@ -491,7 +428,6 @@ mod tests {
             volume: 0.0,
             playback_rate: 1.0,
             loop_enabled: true,
-            paused: false,
             web_interactive: false,
         };
         assert!(assignment_needs_restore(&screen, &assignment));

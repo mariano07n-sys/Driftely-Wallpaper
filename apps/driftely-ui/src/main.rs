@@ -4,13 +4,12 @@ use driftely_core::media::import_local_path;
 use driftely_core::ytdlp::{ImportProgress, import_url};
 use driftely_core::{
     AdaptProgress, AppConfig, DriftelyPaths, DriftelyStore, FillMode, LibraryManifest,
-    PausePolicy, ScreenAssignment, SystemSignals, UrlImportMode, VideoAdaptStrategy,
-    WallpaperItem, WallpaperKind, adapt_video_for_screen, analyze_format_compatibility,
+    ScreenAssignment, UrlImportMode, VideoAdaptStrategy, WallpaperItem, WallpaperKind,
+    adapt_video_for_screen, analyze_format_compatibility,
 };
 use driftely_kde::{
-    DRIFTELY_PLUGIN_ID, DaemonHandle, KWIN_WATCHER_ID, PlasmaController, PlasmaScreen,
-    install_kpackages, is_kpackage_installed, resolve_repo_kwin_script_dir,
-    resolve_repo_wallpaper_dir, spawn_daemon, sync_autostart_desktop_entry,
+    DRIFTELY_PLUGIN_ID, DaemonHandle, PlasmaController, PlasmaScreen, install_kpackages,
+    is_kpackage_installed, resolve_repo_wallpaper_dir, spawn_daemon, sync_autostart_desktop_entry,
 };
 use serde::Serialize;
 use std::path::PathBuf;
@@ -43,7 +42,6 @@ struct BootstrapState {
     screens: Vec<PlasmaScreen>,
     screens_error: Option<String>,
     plugin_installed: bool,
-    kwin_installed: bool,
     daemon_status: driftely_kde::DaemonStatus,
     tools: ToolsStatus,
 }
@@ -87,7 +85,6 @@ fn get_bootstrap_state(state: State<'_, AppState>) -> Result<BootstrapState, Str
         screens,
         screens_error,
         plugin_installed: is_kpackage_installed("Plasma/Wallpaper", DRIFTELY_PLUGIN_ID),
-        kwin_installed: is_kpackage_installed("KWin/Script", KWIN_WATCHER_ID),
         daemon_status,
         tools: ToolsStatus {
             kpackagetool6: command_exists("kpackagetool6"),
@@ -302,7 +299,6 @@ fn apply_wallpaper(
     assignment.playback_rate = playback_rate.clamp(0.25, 4.0);
     assignment.loop_enabled = loop_enabled;
     assignment.web_interactive = web_interactive;
-    assignment.manual_paused = false;
 
     let screen_idx = parse_screen_target(&screen_target)?;
     PlasmaController::apply_assignment(screen_idx, &assignment).map_err(|e| e.to_string())?;
@@ -354,24 +350,6 @@ fn update_live_controls(
 }
 
 #[tauri::command]
-fn set_manual_pause(
-    state: State<'_, AppState>,
-    screen_target: String,
-    paused: bool,
-) -> Result<AppConfig, String> {
-    let screen_idx = parse_screen_target(&screen_target)?;
-    PlasmaController::set_paused(screen_idx, paused).map_err(|e| e.to_string())?;
-
-    let mut cfg = state.store.load_config().map_err(|e| e.to_string())?;
-    if let Some(assignment) = cfg.active_assignments.get_mut(&screen_target) {
-        assignment.manual_paused = paused;
-        state.store.save_config(&cfg).map_err(|e| e.to_string())?;
-    }
-    notify_daemon(&state, true);
-    Ok(cfg)
-}
-
-#[tauri::command]
 fn remove_wallpaper(state: State<'_, AppState>, item_id: String) -> Result<LibraryManifest, String> {
     state.store.remove_item(&item_id).map_err(|e| e.to_string())?;
     state.store.load_library().map_err(|e| e.to_string())
@@ -380,14 +358,12 @@ fn remove_wallpaper(state: State<'_, AppState>, item_id: String) -> Result<Libra
 #[tauri::command]
 fn update_settings(
     state: State<'_, AppState>,
-    pause_policy: PausePolicy,
     minimize_to_tray: bool,
     autostart: bool,
     startup_restore: bool,
     download_quality: String,
 ) -> Result<AppConfig, String> {
     let mut cfg = state.store.load_config().map_err(|e| e.to_string())?;
-    cfg.pause_policy = pause_policy;
     cfg.minimize_to_tray = minimize_to_tray;
     cfg.autostart = autostart;
     cfg.startup_restore = startup_restore;
@@ -404,8 +380,7 @@ fn update_settings(
 #[tauri::command]
 fn restore_wallpapers_now(state: State<'_, AppState>) -> Result<usize, String> {
     let cfg = state.store.load_config().map_err(|e| e.to_string())?;
-    let count = PlasmaController::restore_saved_wallpapers(&cfg, &SystemSignals::default())
-        .map_err(|e| e.to_string())?;
+    let count = PlasmaController::restore_saved_wallpapers(&cfg).map_err(|e| e.to_string())?;
     notify_daemon(&state, false);
     Ok(count)
 }
@@ -414,8 +389,7 @@ fn restore_wallpapers_now(state: State<'_, AppState>) -> Result<usize, String> {
 fn install_kde_plugins() -> Result<(), String> {
     let wp = resolve_repo_wallpaper_dir()
         .ok_or_else(|| "dossier plasma-wallpaper introuvable depuis le binaire".to_string())?;
-    let kw = resolve_repo_kwin_script_dir();
-    install_kpackages(&wp, kw.as_deref()).map_err(|e| e.to_string())
+    install_kpackages(&wp).map_err(|e| e.to_string())
 }
 
 fn resolve_screen_dimensions(screen_target: &str) -> (u32, u32) {
@@ -528,15 +502,10 @@ fn home_dir_str() -> String {
 
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let show_item = MenuItemBuilder::with_id("show", "Ouvrir Driftely").build(app)?;
-    let pause_item = MenuItemBuilder::with_id("pause", "Mettre en pause").build(app)?;
-    let resume_item = MenuItemBuilder::with_id("resume", "Reprendre la lecture").build(app)?;
     let quit_item = MenuItemBuilder::with_id("quit", "Quitter").build(app)?;
 
     let menu = MenuBuilder::new(app)
         .item(&show_item)
-        .separator()
-        .item(&pause_item)
-        .item(&resume_item)
         .separator()
         .item(&quit_item)
         .build()?;
@@ -553,14 +522,6 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
                     let _ = win.show();
                     let _ = win.set_focus();
                 }
-            }
-            "pause" => {
-                let _ = PlasmaController::set_paused(None, true);
-                let _ = app.emit("driftely://tray-pause", true);
-            }
-            "resume" => {
-                let _ = PlasmaController::set_paused(None, false);
-                let _ = app.emit("driftely://tray-pause", false);
             }
             "quit" => {
                 if let Some(state) = app.try_state::<AppState>() {
@@ -649,7 +610,6 @@ fn main() {
             import_url_media,
             apply_wallpaper,
             update_live_controls,
-            set_manual_pause,
             remove_wallpaper,
             update_settings,
             restore_wallpapers_now,

@@ -3,7 +3,6 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WALLPAPER_PKG="$ROOT_DIR/plasma-wallpaper"
-KWIN_PKG="$ROOT_DIR/kwin-script"
 
 if ! command -v kpackagetool6 >/dev/null 2>&1; then
     echo "Erreur : kpackagetool6 est introuvable. KDE Plasma 6 est requis." >&2
@@ -25,7 +24,14 @@ install_or_upgrade() {
 }
 
 install_or_upgrade "Plasma/Wallpaper" "$WALLPAPER_PKG" "org.driftely.wallpaper"
-install_or_upgrade "KWin/Script" "$KWIN_PKG" "driftely-fullscreen-watcher"
 
-echo "Plugins KDE Plasma 6 installés avec succès."
+# Nettoyer un éventuel ancien script KWin de mise en pause (< 0.1.1)
+if command -v qdbus6 >/dev/null 2>&1; then
+    qdbus6 org.kde.KWin /Scripting unloadScript driftely-fullscreen-watcher >/dev/null 2>&1 || true
+elif command -v qdbus >/dev/null 2>&1; then
+    qdbus org.kde.KWin /Scripting unloadScript driftely-fullscreen-watcher >/dev/null 2>&1 || true
+fi
+kpackagetool6 --type KWin/Script --remove driftely-fullscreen-watcher >/dev/null 2>&1 || true
+
+echo "Plugin KDE Plasma 6 installé avec succès."
 echo "Vous pouvez maintenant compiler l'application avec : cargo build --release"

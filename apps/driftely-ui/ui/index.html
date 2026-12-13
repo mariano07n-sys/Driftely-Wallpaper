@@ -68,7 +68,6 @@
           </div>
 
           <div class="topbar-actions">
-            <button class="btn btn-secondary" id="btn-pause-toggle">Mettre en pause</button>
             <button class="btn btn-secondary" id="btn-import-files">+ Vidéo / Média local</button>
             <button class="btn btn-primary" id="btn-open-url-modal">+ URL / YouTube</button>
           </div>
@@ -77,17 +76,9 @@
         <div class="banner hidden" id="plugin-banner">
           <div>
             <strong>Plugin Plasma 6 non installé</strong>
-            <span>Installez <code>org.driftely.wallpaper</code> et le script KWin pour activer la lecture sur votre bureau.</span>
+            <span>Installez <code>org.driftely.wallpaper</code> pour activer la lecture sur votre bureau.</span>
           </div>
           <button class="btn btn-primary" id="btn-install-plugins-banner">Installer maintenant</button>
-        </div>
-
-        <div class="banner hidden" id="auto-pause-banner">
-          <div>
-            <strong id="auto-pause-title">Lecture en pause automatique</strong>
-            <span id="auto-pause-desc">La lecture vidéo est suspendue selon vos règles système.</span>
-          </div>
-          <button class="btn btn-secondary hidden" id="btn-auto-pause-action">Autoriser sur batterie</button>
         </div>
 
         <main class="main-area">
@@ -172,27 +163,7 @@
           <section class="view" id="view-settings">
             <div class="split-layout">
               <div class="panel">
-                <h2>Règles de pause automatique</h2>
-                <div class="control-stack">
-                  <label class="toggle-row">
-                    <span>Mettre en pause si une fenêtre est en plein écran</span>
-                    <input type="checkbox" id="set-pause-fullscreen" checked />
-                  </label>
-                  <label class="toggle-row">
-                    <span>Mettre en pause si une fenêtre est maximisée</span>
-                    <input type="checkbox" id="set-pause-maximized" />
-                  </label>
-                  <label class="toggle-row">
-                    <span>Mettre en pause sur batterie (UPower)</span>
-                    <input type="checkbox" id="set-pause-battery" />
-                  </label>
-                  <label class="toggle-row">
-                    <span>Mettre en pause lorsque l'écran est verrouillé</span>
-                    <input type="checkbox" id="set-pause-lock" checked />
-                  </label>
-                </div>
-
-                <h2 class="section-spacer">Comportement de l'application</h2>
+                <h2>Comportement de l'application</h2>
                 <div class="control-stack">
                   <label class="toggle-row">
                     <span>Réduire dans la zone de notification à la fermeture</span>
@@ -221,7 +192,7 @@
                 <div id="diagnostics-list" class="diagnostics-list"></div>
                 <div class="panel-actions">
                   <button class="btn btn-secondary" id="btn-install-plugins">
-                    Installer / Mettre à jour les plugins KDE
+                    Installer / Mettre à jour le plugin KDE
                   </button>
                   <button class="btn btn-secondary" id="btn-restore-now">
                     Relancer les fonds d'écran maintenant

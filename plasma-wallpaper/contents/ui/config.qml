@@ -30,8 +30,6 @@ ColumnLayout {
     property real cfg_PlaybackRateDefault: 1.0
     property bool cfg_Loop: true
     property bool cfg_LoopDefault: true
-    property bool cfg_Paused: false
-    property bool cfg_PausedDefault: false
     property color cfg_BackgroundColor: "#0b0f17"
     property color cfg_BackgroundColorDefault: "#0b0f17"
     property bool cfg_WebInteractive: false
@@ -205,15 +203,6 @@ ColumnLayout {
             checked: cfg_Loop
             onToggled: {
                 cfg_Loop = checked;
-                root.configurationChanged();
-            }
-        }
-
-        QQC2.CheckBox {
-            text: "Mettre en pause"
-            checked: cfg_Paused
-            onToggled: {
-                cfg_Paused = checked;
                 root.configurationChanged();
             }
         }

@@ -3,7 +3,6 @@ pub mod error;
 pub mod media;
 pub mod models;
 pub mod paths;
-pub mod pause_engine;
 pub mod storage;
 pub mod ytdlp;
 
@@ -13,9 +12,8 @@ pub use adapt::{
 };
 pub use error::{DriftelyError, Result};
 pub use models::{
-    AppConfig, FillMode, LibraryManifest, PausePolicy, ScreenAssignment, UrlImportMode,
-    WallpaperItem, WallpaperKind, WallpaperSourceOrigin,
+    AppConfig, FillMode, LibraryManifest, ScreenAssignment, UrlImportMode, WallpaperItem,
+    WallpaperKind, WallpaperSourceOrigin,
 };
 pub use paths::DriftelyPaths;
-pub use pause_engine::{EffectivePlayback, PauseEvaluator, PauseReason, SystemSignals};
 pub use storage::DriftelyStore;

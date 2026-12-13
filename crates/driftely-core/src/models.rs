@@ -103,7 +103,6 @@ pub struct ScreenAssignment {
     pub playback_rate: f64,
     pub loop_enabled: bool,
     pub web_interactive: bool,
-    pub manual_paused: bool,
 }
 
 impl Default for ScreenAssignment {
@@ -119,7 +118,6 @@ impl Default for ScreenAssignment {
             playback_rate: 1.0,
             loop_enabled: true,
             web_interactive: false,
-            manual_paused: false,
         }
     }
 }
@@ -136,31 +134,9 @@ impl ScreenAssignment {
     }
 }
 
-/// Global rules governing automatic wallpaper pausing.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PausePolicy {
-    pub pause_on_fullscreen: bool,
-    pub pause_on_maximized: bool,
-    pub pause_on_battery: bool,
-    pub pause_on_screen_lock: bool,
-}
-
-impl Default for PausePolicy {
-    fn default() -> Self {
-        Self {
-            pause_on_fullscreen: true,
-            pause_on_maximized: false,
-            pause_on_battery: false,
-            pause_on_screen_lock: true,
-        }
-    }
-}
-
 /// User configuration persisted in `config.toml`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AppConfig {
-    #[serde(default)]
-    pub pause_policy: PausePolicy,
     #[serde(default)]
     pub active_assignments: BTreeMap<String, ScreenAssignment>,
     #[serde(default = "default_true")]
@@ -184,7 +160,6 @@ fn default_download_quality() -> String {
 impl Default for AppConfig {
     fn default() -> Self {
         Self {
-            pause_policy: PausePolicy::default(),
             active_assignments: BTreeMap::new(),
             minimize_to_tray: true,
             autostart: true,

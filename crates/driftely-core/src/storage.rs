@@ -123,7 +123,8 @@ mod tests {
         let store = DriftelyStore::new(paths);
 
         let mut cfg = AppConfig::default();
-        cfg.pause_policy.pause_on_maximized = true;
+        cfg.startup_restore = false;
+        cfg.autostart = false;
         store.save_config(&cfg).unwrap();
         let loaded_cfg = store.load_config().unwrap();
         assert_eq!(cfg, loaded_cfg);

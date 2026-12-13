@@ -34,10 +34,6 @@
       <label>Loop video playback infinitely</label>
       <default>true</default>
     </entry>
-    <entry name="Paused" type="bool">
-      <label>Pause playback</label>
-      <default>false</default>
-    </entry>
     <entry name="BackgroundColor" type="Color">
       <label>Fallback background color</label>
       <default>#0b0f17</default>
