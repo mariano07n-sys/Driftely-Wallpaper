@@ -22,7 +22,7 @@
 
 Pour installer **Driftely-Wallpaper** sur Debian, Ubuntu, Parrot OS ou toute distribution basée sur Debian avec KDE Plasma 6 (`amd64`), [cliquez ici pour télécharger directement le paquet `.deb` (`driftely-wallpaper_0.1.1_amd64.deb`)](https://github.com/mariano07n-sys/Driftely-Wallpaper/releases/download/v0.1.1/driftely-wallpaper_0.1.1_amd64.deb).
 
-*(Vous pouvez également consulter toutes les versions publiées sur la page des [Releases GitHub](https://github.com/mariano07n-sys/Driftely-Wallpaper/releases/latest).)*
+*(Vous pouvez également consulter toutes les versions publiées sur la page des [Releases GitHub](https://github.com/mariano07n-sys/Driftely-Wallpaper/releases).)*
 
 Une fois le fichier téléchargé, installez-le avec :
 
@@ -38,6 +38,11 @@ sudo dpkg -i ~/Téléchargements/driftely-wallpaper_0.1.1_amd64.deb
 2. Installe le plugin Plasma `/usr/share/plasma/wallpapers/org.driftely.wallpaper` (et nettoie d'éventuelles anciennes versions locales).
 3. Configure l'entrée de menu système et le démarrage automatique en arrière-plan (`/etc/xdg/autostart/driftely.desktop`).
 4. Vérifie automatiquement toutes les dépendances système manquantes (bibliothèques GTK/WebKit2GTK/AppIndicator, `ffmpeg`, `yt-dlp`, `kdialog`, `unzip`, `kpackagetool6`, modules QML Qt6 `QtMultimedia`, `QtQuick.Effects`, `QtWebEngine`) et lance leur installation en arrière-plan via `apt-get` si certaines sont absentes (journal disponible dans `/var/log/driftely-deps-install.log`).
+
+### Versions publiées
+
+- **[`v0.1.1`](https://github.com/mariano07n-sys/Driftely-Wallpaper/releases/tag/v0.1.1)** *(dernière version)* : suppression du système de pause pour garantir le changement dynamique en direct, synchronisation temps réel Plasma 6, correction du contraste sombre sur *Écran cible* et nettoyage des anciens scripts KWin/surcharges locales.
+- **[`v0.1.0`](https://github.com/mariano07n-sys/Driftely-Wallpaper/releases/tag/v0.1.0)** : première release open-source avec plugin Plasma 6, lancement au démarrage, importation locale/URL, adaptation des formats vidéo et paquet `.deb`.
 
 ---
 
