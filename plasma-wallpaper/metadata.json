@@ -14,7 +14,7 @@
         "License": "GPL-3.0-or-later",
         "Name": "Driftely Video Wallpaper",
         "Name[fr]": "Driftely — Fond d'écran vidéo",
-        "Version": "0.1.1",
+        "Version": "0.1.2",
         "Website": "https://github.com/mariano07n-sys/Driftely-Wallpaper"
     },
     "X-KDE-ParentApp": "org.kde.plasmashell",

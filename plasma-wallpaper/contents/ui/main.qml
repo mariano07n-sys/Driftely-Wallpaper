@@ -157,6 +157,32 @@ WallpaperItem {
         }
     }
 
+    function parseSigSeq(name) {
+        const match = /^rev-(\d+)-(\d+)\.sig$/.exec(String(name || ""));
+        if (!match) {
+            return { ms: 0, bump: 0 };
+        }
+        return {
+            ms: Number(match[1]) || 0,
+            bump: Number(match[2]) || 0
+        };
+    }
+
+    function isNewerSig(candidate, currentBest) {
+        if (!currentBest) {
+            return Boolean(candidate);
+        }
+        const a = parseSigSeq(candidate);
+        const b = parseSigSeq(currentBest);
+        if (a.ms !== b.ms) {
+            return a.ms > b.ms;
+        }
+        if (a.bump !== b.bump) {
+            return a.bump > b.bump;
+        }
+        return String(candidate) > String(currentBest);
+    }
+
     function handleLiveFolderChange() {
         if (liveFolderModel.count <= 0) {
             return;
@@ -164,11 +190,11 @@ WallpaperItem {
         let newestSig = "";
         for (let i = 0; i < liveFolderModel.count; ++i) {
             const candidate = String(liveFolderModel.get(i, "fileName") || "");
-            if (candidate > newestSig) {
+            if (isNewerSig(candidate, newestSig)) {
                 newestSig = candidate;
             }
         }
-        if (!newestSig || newestSig === root.lastHandledSig) {
+        if (!newestSig || !isNewerSig(newestSig, root.lastHandledSig)) {
             return;
         }
         root.lastHandledSig = newestSig;

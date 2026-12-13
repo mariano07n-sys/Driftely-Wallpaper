@@ -20,17 +20,17 @@
 
 ## Installation
 
-Pour installer **Driftely-Wallpaper** sur Debian, Ubuntu, Parrot OS ou toute distribution basée sur Debian avec KDE Plasma 6 (`amd64`), [cliquez ici pour télécharger directement le paquet `.deb` (`driftely-wallpaper_0.1.1_amd64.deb`)](https://github.com/mariano07n-sys/Driftely-Wallpaper/releases/download/v0.1.1/driftely-wallpaper_0.1.1_amd64.deb).
+Pour installer **Driftely-Wallpaper** sur Debian, Ubuntu, Parrot OS ou toute distribution basée sur Debian avec KDE Plasma 6 (`amd64`), [cliquez ici pour télécharger directement le paquet `.deb` (`driftely-wallpaper_0.1.2_amd64.deb`)](https://github.com/mariano07n-sys/Driftely-Wallpaper/releases/download/v0.1.2/driftely-wallpaper_0.1.2_amd64.deb).
 
 *(Vous pouvez également consulter toutes les versions publiées sur la page des [Releases GitHub](https://github.com/mariano07n-sys/Driftely-Wallpaper/releases).)*
 
 Une fois le fichier téléchargé, installez-le avec :
 
 ```bash
-sudo dpkg -i ~/Téléchargements/driftely-wallpaper_0.1.1_amd64.deb
+sudo dpkg -i ~/Téléchargements/driftely-wallpaper_0.1.2_amd64.deb
 ```
 
-*(Ou via `sudo apt install ./driftely-wallpaper_0.1.1_amd64.deb`.)*
+*(Ou via `sudo apt install ./driftely-wallpaper_0.1.2_amd64.deb`.)*
 
 ### Ce que fait le paquet `.deb` à l'installation
 
@@ -41,10 +41,9 @@ sudo dpkg -i ~/Téléchargements/driftely-wallpaper_0.1.1_amd64.deb
 
 ### Versions publiées
 
-- **[`v0.1.1`](https://github.com/mariano07n-sys/Driftely-Wallpaper/releases/tag/v0.1.1)** *(dernière version)* : suppression du système de pause pour garantir le changement dynamique en direct, synchronisation temps réel Plasma 6, correction du contraste sombre sur *Écran cible* et nettoyage des anciens scripts KWin/surcharges locales.
+- **[`v0.1.2`](https://github.com/mariano07n-sys/Driftely-Wallpaper/releases/tag/v0.1.2)** *(dernière version)* : correction du blocage `QtMultimedia` (`MediaPlayer` bloqué à l'arrêt lors d'un changement de vidéo à chaud sous Qt 6.8) pour un changement dynamique et fluide en direct.
+- **[`v0.1.1`](https://github.com/mariano07n-sys/Driftely-Wallpaper/releases/tag/v0.1.1)** : suppression du système de pause, synchronisation temps réel Plasma 6, correction du contraste sombre sur *Écran cible* et nettoyage des anciens scripts KWin/surcharges locales.
 - **[`v0.1.0`](https://github.com/mariano07n-sys/Driftely-Wallpaper/releases/tag/v0.1.0)** : première release open-source avec plugin Plasma 6, lancement au démarrage, importation locale/URL, adaptation des formats vidéo et paquet `.deb`.
-
----
 
 ## Architecture
 

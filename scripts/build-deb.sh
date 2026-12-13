@@ -4,7 +4,7 @@ umask 0022
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PKG_NAME="driftely-wallpaper"
-VERSION="${1:-0.1.1}"
+VERSION="${1:-0.1.2}"
 ARCH="$(dpkg --print-architecture)"
 STAGE_DIR="$ROOT_DIR/target/deb-pkg/${PKG_NAME}_${VERSION}_${ARCH}"
 DIST_DIR="$ROOT_DIR/dist"
@@ -70,9 +70,10 @@ chmod 0644 "$STAGE_DIR/usr/share/doc/$PKG_NAME/copyright"
 cat >"$STAGE_DIR/usr/share/doc/$PKG_NAME/changelog" <<EOF
 driftely-wallpaper ($VERSION) unstable; urgency=medium
 
-  * Suppression du système de pause automatique et manuelle afin de garantir
-    le changement dynamique et continu des fonds d'écran en direct.
-  * Nettoyage des anciens scripts KWin ou surcharges locales du plugin Plasma.
+  * Correctif QtMultimedia (Qt 6.8) : réinstanciation propre du lecteur vidéo
+    MediaPlayer lors des changements de source pour garantir le changement
+    dynamique et la lecture vidéo en direct dans KDE Plasma 6.
+  * Amélioration de la sélection numérique des signaux live rev-*.sig.
 
  -- Driftely Contributors <maintainers@driftely.org>  $(date -R)
 EOF

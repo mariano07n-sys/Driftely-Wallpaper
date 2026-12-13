@@ -16,6 +16,11 @@ Item {
     property bool loopEnabled: true
     property int fillMode: 4
     property string errorMessage: ""
+    property var activePlayer: null
+    property string activePlayerSource: ""
+    property int debugPlaybackState: 0
+    property int debugMediaStatus: 0
+    property int debugPosition: 0
 
     readonly property real nativeWidth: videoOut.sourceRect.width
     readonly property real nativeHeight: videoOut.sourceRect.height
@@ -50,40 +55,54 @@ Item {
         return "file://" + raw;
     }
 
-    function syncPlayback() {
-        const targetUrl = resolvedSourceUrl(root.source);
-        if (targetUrl.length === 0) {
-            player.stop();
+    function teardownPlayer() {
+        if (!root.activePlayer) {
             return;
         }
-        if (player.playbackState !== MediaPlayer.PlayingState) {
-            player.play();
-        }
+        const prev = root.activePlayer;
+        root.activePlayer = null;
+        root.debugPlaybackState = 0;
+        root.debugMediaStatus = 0;
+        root.debugPosition = 0;
+        try {
+            prev.stop();
+            prev.videoOutput = null;
+            prev.audioOutput = null;
+            prev.source = "";
+        } catch (_e) {}
+        prev.destroy();
     }
 
-    onSourceChanged: {
-        errorMessage = "";
-        const targetUrl = resolvedSourceUrl(source);
-        player.stop();
-        if (targetUrl.length === 0) {
-            player.source = "";
-        } else {
-            player.source = targetUrl;
-            syncPlayback();
-        }
-    }
-
-    Component.onCompleted: {
+    // Qt 6.8's FFmpeg MediaPlayer often stays Stopped (0x0) when changing `source`
+    // on an already-playing instance; recreate a fresh MediaPlayer per media URL.
+    function loadCurrentSource(forceReload) {
         const targetUrl = resolvedSourceUrl(root.source);
-        if (targetUrl.length > 0) {
-            player.source = targetUrl;
-            syncPlayback();
+        if (!forceReload && targetUrl === root.activePlayerSource && (targetUrl.length === 0 || root.activePlayer !== null)) {
+            return;
         }
+        errorMessage = "";
+        teardownPlayer();
+        root.activePlayerSource = targetUrl;
+        if (targetUrl.length === 0) {
+            return;
+        }
+        const nextPlayer = mediaPlayerComponent.createObject(root, {
+            audioOutput: audioOut,
+            videoOutput: videoOut,
+            source: targetUrl
+        });
+        if (!nextPlayer) {
+            root.errorMessage = "Impossible d'initialiser le lecteur vidéo QtMultimedia";
+            return;
+        }
+        root.activePlayer = nextPlayer;
     }
 
-    Component.onDestruction: {
-        player.stop();
-    }
+    onSourceChanged: loadCurrentSource(false)
+
+    Component.onCompleted: loadCurrentSource(false)
+
+    Component.onDestruction: teardownPlayer()
 
     AudioOutput {
         id: audioOut
@@ -91,25 +110,47 @@ Item {
         volume: Math.max(0.0, Math.min(1.0, root.volume))
     }
 
-    MediaPlayer {
-        id: player
-        audioOutput: audioOut
-        videoOutput: videoOut
-        autoPlay: true
-        loops: root.loopEnabled ? MediaPlayer.Infinite : 1
-        playbackRate: Math.max(0.25, Math.min(4.0, root.playbackRate))
+    Component {
+        id: mediaPlayerComponent
 
-        onErrorOccurred: (error, errorString) => {
-            root.errorMessage = errorString || "Erreur de lecture vidéo";
-        }
+        MediaPlayer {
+            autoPlay: true
+            loops: root.loopEnabled ? MediaPlayer.Infinite : 1
+            playbackRate: Math.max(0.25, Math.min(4.0, root.playbackRate))
 
-        onMediaStatusChanged: {
-            if (mediaStatus === MediaPlayer.LoadedMedia || mediaStatus === MediaPlayer.BufferedMedia) {
-                root.errorMessage = "";
-                root.syncPlayback();
-            } else if (mediaStatus === MediaPlayer.EndOfMedia && root.loopEnabled) {
-                player.position = 0;
-                player.play();
+            onErrorOccurred: (error, errorString) => {
+                if (root.activePlayer !== this) {
+                    return;
+                }
+                root.errorMessage = errorString || "Erreur de lecture vidéo";
+            }
+
+            onPlaybackStateChanged: (state) => {
+                if (root.activePlayer === this) {
+                    root.debugPlaybackState = state;
+                }
+            }
+
+            onPositionChanged: (pos) => {
+                if (root.activePlayer === this) {
+                    root.debugPosition = pos;
+                }
+            }
+
+            onMediaStatusChanged: (status) => {
+                if (root.activePlayer !== this) {
+                    return;
+                }
+                root.debugMediaStatus = status;
+                if (status === MediaPlayer.LoadedMedia || status === MediaPlayer.BufferedMedia) {
+                    root.errorMessage = "";
+                    if (playbackState !== MediaPlayer.PlayingState) {
+                        play();
+                    }
+                } else if (status === MediaPlayer.EndOfMedia && root.loopEnabled) {
+                    position = 0;
+                    play();
+                }
             }
         }
     }

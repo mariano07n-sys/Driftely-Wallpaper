@@ -13,10 +13,14 @@ install_or_upgrade() {
     local pkg_type="$1"
     local pkg_path="$2"
     local pkg_id="$3"
+    local user_pkg_dir="${XDG_DATA_HOME:-$HOME/.local/share}/plasma/wallpapers/$pkg_id"
 
-    if kpackagetool6 --type "$pkg_type" --show "$pkg_id" >/dev/null 2>&1; then
+    if [ -d "$user_pkg_dir" ]; then
         echo "Mise à jour de $pkg_id ($pkg_type)..."
-        kpackagetool6 --type "$pkg_type" --upgrade "$pkg_path"
+        if ! kpackagetool6 --type "$pkg_type" --upgrade "$pkg_path"; then
+            echo "Nouvelle tentative d'installation locale de $pkg_id..."
+            kpackagetool6 --type "$pkg_type" --install "$pkg_path"
+        fi
     else
         echo "Installation de $pkg_id ($pkg_type)..."
         kpackagetool6 --type "$pkg_type" --install "$pkg_path"

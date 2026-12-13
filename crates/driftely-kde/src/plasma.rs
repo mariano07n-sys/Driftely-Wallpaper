@@ -338,6 +338,13 @@ pub fn install_kpackages(wallpaper_dir: &Path) -> Result<()> {
     install_or_upgrade_kpackage("Plasma/Wallpaper", DRIFTELY_PLUGIN_ID, wallpaper_dir)
 }
 
+fn user_wallpaper_pkg_dir(plugin_id: &str) -> Option<PathBuf> {
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))?;
+    Some(base.join("plasma/wallpapers").join(plugin_id))
+}
+
 fn install_or_upgrade_kpackage(pkg_type: &str, plugin_id: &str, dir: &Path) -> Result<()> {
     if !dir.exists() {
         return Err(anyhow!(
@@ -346,17 +353,26 @@ fn install_or_upgrade_kpackage(pkg_type: &str, plugin_id: &str, dir: &Path) -> R
         ));
     }
 
-    let flag = if is_kpackage_installed(pkg_type, plugin_id) {
-        "--upgrade"
-    } else {
-        "--install"
-    };
+    let has_user_copy = pkg_type == "Plasma/Wallpaper"
+        && user_wallpaper_pkg_dir(plugin_id)
+            .map(|p| p.exists())
+            .unwrap_or(false);
 
-    let output = Command::new("kpackagetool6")
+    let flag = if has_user_copy { "--upgrade" } else { "--install" };
+
+    let mut output = Command::new("kpackagetool6")
         .args(["--type", pkg_type, flag])
         .arg(dir)
         .output()
         .context("impossible de lancer kpackagetool6")?;
+
+    if !output.status.success() && flag == "--upgrade" {
+        output = Command::new("kpackagetool6")
+            .args(["--type", pkg_type, "--install"])
+            .arg(dir)
+            .output()
+            .context("impossible de lancer kpackagetool6")?;
+    }
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
