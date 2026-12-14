@@ -40,8 +40,16 @@ const els = {
   pluginStatusPill: document.getElementById("plugin-status-pill"),
   daemonStatusPill: document.getElementById("daemon-status-pill"),
   pluginBanner: document.getElementById("plugin-banner"),
+  nowPlayingDock: document.getElementById("now-playing-dock"),
+  dockThumb: document.getElementById("dock-thumb"),
+  dockThumbEmpty: document.getElementById("dock-thumb-empty"),
+  dockActiveBadge: document.getElementById("dock-active-badge"),
+  dockTitle: document.getElementById("dock-title"),
+  dockMeta: document.getElementById("dock-meta"),
   grid: document.getElementById("wallpaper-grid"),
+  libraryCount: document.getElementById("library-count"),
   libraryEmpty: document.getElementById("library-empty"),
+  libraryNoResults: document.getElementById("library-no-results"),
   searchInput: document.getElementById("search-input"),
   filterPills: document.querySelectorAll(".pill"),
   ctrlFill: document.getElementById("ctrl-fill"),
@@ -87,6 +95,15 @@ const els = {
   dropOverlay: document.getElementById("drop-overlay"),
   toast: document.getElementById("toast"),
 };
+
+function syncRangeProgress(input) {
+  if (!input) return;
+  const min = Number(input.min || 0);
+  const max = Number(input.max || 100);
+  const val = Number(input.value || 0);
+  const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+  input.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct))}%`);
+}
 
 function showToast(message) {
   els.toast.textContent = message;
@@ -186,6 +203,13 @@ function activeAssignmentForTarget() {
   return assignments[state.selectedScreen] || assignments.all || null;
 }
 
+function resolveItemThumb(item) {
+  if (!item) return "";
+  if (item.thumbnail_path) return toAssetSrc(item.thumbnail_path);
+  if (item.kind === "image") return toAssetSrc(item.source);
+  return "";
+}
+
 function switchView(viewName) {
   els.navButtons.forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.view === viewName);
@@ -193,6 +217,41 @@ function switchView(viewName) {
   els.views.forEach((view) => {
     view.classList.toggle("active", view.id === `view-${viewName}`);
   });
+}
+
+function renderNowPlayingDock() {
+  const items = state.bootstrap?.library?.items || [];
+  const active = activeAssignmentForTarget();
+  const activeItem = active?.wallpaper_id
+    ? items.find((i) => i.id === active.wallpaper_id) || null
+    : null;
+  const targetLabel =
+    state.selectedScreen === "all" ? "Tous les écrans" : `Écran ${state.selectedScreen}`;
+
+  if (!active || !active.source) {
+    els.dockThumb.classList.add("hidden");
+    els.dockThumb.removeAttribute("src");
+    els.dockThumbEmpty.classList.remove("hidden");
+    els.dockActiveBadge.classList.add("hidden");
+    els.dockTitle.textContent = "Aucun fond actif";
+    els.dockMeta.textContent = `${targetLabel} • En attente`;
+    return;
+  }
+
+  const thumbSrc = resolveItemThumb(activeItem);
+  if (thumbSrc) {
+    els.dockThumb.src = thumbSrc;
+    els.dockThumb.classList.remove("hidden");
+    els.dockThumbEmpty.classList.add("hidden");
+  } else {
+    els.dockThumb.classList.add("hidden");
+    els.dockThumb.removeAttribute("src");
+    els.dockThumbEmpty.classList.remove("hidden");
+  }
+
+  els.dockActiveBadge.classList.remove("hidden");
+  els.dockTitle.textContent = activeItem?.title || active.source.split("/").pop() || "Fond actif";
+  els.dockMeta.textContent = `${targetLabel} • Actif`;
 }
 
 function renderStatus() {
@@ -217,6 +276,8 @@ function renderStatus() {
     els.daemonStatusPill.textContent = "Initialisation Plasma...";
     els.daemonStatusPill.className = "status-pill muted";
   }
+
+  renderNowPlayingDock();
 }
 
 function renderScreensDropdown() {
@@ -249,12 +310,18 @@ function renderLibrary() {
     return true;
   });
 
+  if (els.libraryCount) {
+    els.libraryCount.textContent = `${items.length} ${items.length > 1 ? "fonds" : "fond"}`;
+  }
+
   els.grid.innerHTML = "";
   els.libraryEmpty.classList.toggle("hidden", items.length > 0);
+  els.libraryNoResults.classList.toggle("hidden", !(items.length > 0 && filtered.length === 0));
 
   for (const item of filtered) {
+    const isActive = item.id === activeId;
     const card = document.createElement("article");
-    card.className = `card${item.id === activeId ? " active-card" : ""}`;
+    card.className = `card glass-surface${isActive ? " active-card" : ""}`;
 
     const kindLabel =
       item.origin === "adapted_video"
@@ -272,15 +339,11 @@ function renderLibrary() {
       item.width && item.height
         ? `${item.width}×${item.height}${codecPart}`
         : item.kind === "web"
-          ? "Interactif"
+          ? "Interactif • Web"
           : "Média";
-    const dur = formatDuration(item.duration_secs);
+    const dur = formatDuration(item.duration_secs) || (item.kind === "web" ? "∞" : "");
     const compat = computeFormatCompatibility(item, screenFmt);
-    const thumbSrc = item.thumbnail_path
-      ? toAssetSrc(item.thumbnail_path)
-      : item.kind === "image"
-        ? toAssetSrc(item.source)
-        : "";
+    const thumbSrc = resolveItemThumb(item);
 
     card.innerHTML = `
       <div class="card-thumb">
@@ -290,6 +353,14 @@ function renderLibrary() {
             : `<div class="thumb-placeholder">${escapeHtml(kindLabel)}</div>`
         }
         <span class="badge">${escapeHtml(kindLabel)}</span>
+        ${isActive ? `<span class="active-badge">Actif</span>` : ""}
+        <div class="card-thumb-overlay" aria-hidden="true">
+          <span class="thumb-play-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="7 5 19 12 7 19 7 5" />
+            </svg>
+          </span>
+        </div>
       </div>
       <div class="card-body">
         <div class="card-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
@@ -299,13 +370,20 @@ function renderLibrary() {
         </div>
         <div class="format-pill ${compat.cls}">${escapeHtml(compat.text)}</div>
         <div class="card-actions">
-          <button class="btn btn-primary btn-apply">Appliquer</button>
+          <button class="btn btn-primary btn-apply" type="button">Appliquer</button>
           ${
             item.kind === "video"
-              ? `<button class="btn btn-secondary btn-adapt" title="Adapter la vidéo au format de l'écran">Adapter</button>`
+              ? `<button class="btn btn-glass btn-adapt" title="Adapter la vidéo au format de l'écran" type="button">Adapter</button>`
               : ""
           }
-          <button class="btn btn-danger btn-remove" title="Supprimer">Suppr.</button>
+          <button class="btn btn-danger btn-icon-only btn-remove" title="Supprimer de la bibliothèque" aria-label="Supprimer" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M10 11v6M14 11v6" />
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+            </svg>
+          </button>
         </div>
       </div>
     `;
@@ -328,9 +406,13 @@ function renderControlsAndScreens() {
   const volPct = Math.round((a?.volume ?? 0) * 100);
   els.ctrlVolume.value = String(volPct);
   els.ctrlVolumeVal.textContent = `${volPct}%`;
+  syncRangeProgress(els.ctrlVolume);
+
   const spd = Number(a?.playback_rate ?? 1.0);
   els.ctrlSpeed.value = String(spd);
   els.ctrlSpeedVal.textContent = `${spd.toFixed(2)}x`;
+  syncRangeProgress(els.ctrlSpeed);
+
   els.ctrlWebInteractive.checked = Boolean(a?.web_interactive);
 
   const screens = state.bootstrap?.screens || [];
@@ -431,6 +513,7 @@ async function removeItem(item) {
   try {
     state.bootstrap.library = await invoke("remove_wallpaper", { itemId: item.id });
     renderLibrary();
+    renderNowPlayingDock();
     showToast(`Supprimé : ${item.title}`);
   } catch (err) {
     showToast(`Erreur de suppression : ${err}`);
@@ -508,6 +591,12 @@ function closeUrlModal() {
   els.urlModal.classList.add("hidden");
 }
 
+function closeAllModals() {
+  closeLocalModal();
+  closeAdaptModal();
+  closeUrlModal();
+}
+
 async function browseForLocalInput(mode) {
   try {
     const selected = await invoke("browse_local_paths", { mode });
@@ -529,6 +618,10 @@ function wireEvents() {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
   });
 
+  if (els.nowPlayingDock) {
+    els.nowPlayingDock.addEventListener("click", () => switchView("screens"));
+  }
+
   els.filterPills.forEach((pill) => {
     pill.addEventListener("click", () => {
       els.filterPills.forEach((p) => p.classList.remove("active"));
@@ -543,6 +636,14 @@ function wireEvents() {
     renderLibrary();
   });
 
+  document.getElementById("btn-reset-filters").addEventListener("click", () => {
+    state.filter = "all";
+    state.search = "";
+    els.searchInput.value = "";
+    els.filterPills.forEach((p) => p.classList.toggle("active", p.dataset.filter === "all"));
+    renderLibrary();
+  });
+
   els.screenSelect.addEventListener("change", (e) => {
     state.selectedScreen = e.target.value;
     els.controlsTargetLabel.textContent =
@@ -554,10 +655,12 @@ function wireEvents() {
 
   els.ctrlVolume.addEventListener("input", () => {
     els.ctrlVolumeVal.textContent = `${els.ctrlVolume.value}%`;
+    syncRangeProgress(els.ctrlVolume);
   });
 
   els.ctrlSpeed.addEventListener("input", () => {
     els.ctrlSpeedVal.textContent = `${Number(els.ctrlSpeed.value).toFixed(2)}x`;
+    syncRangeProgress(els.ctrlSpeed);
   });
 
   document.getElementById("btn-refresh-screens").addEventListener("click", refreshBootstrap);
@@ -578,6 +681,20 @@ function wireEvents() {
   document.getElementById("btn-empty-url").addEventListener("click", openUrlModal);
   document.getElementById("btn-close-url-modal").addEventListener("click", closeUrlModal);
   document.getElementById("btn-cancel-url-modal").addEventListener("click", closeUrlModal);
+
+  [els.localModal, els.adaptModal, els.urlModal].forEach((backdrop) => {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) {
+        closeAllModals();
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeAllModals();
+    }
+  });
 
   document.getElementById("btn-install-plugins").addEventListener("click", installPlugins);
   document.getElementById("btn-install-plugins-banner").addEventListener("click", installPlugins);
@@ -789,6 +906,8 @@ function wireEvents() {
 }
 
 wireEvents();
+syncRangeProgress(els.ctrlVolume);
+syncRangeProgress(els.ctrlSpeed);
 refreshBootstrap();
 setTimeout(refreshBootstrap, 500);
 document.addEventListener("visibilitychange", () => {

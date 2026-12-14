@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Driftely — Bibliothèque</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#dc3826",
+            "surface-container": "#efe6ff",
+            "surface-container-lowest": "#faf6ff",
+            "secondary-dim": "#005886",
+            "on-secondary-fixed": "#004368",
+            "surface": "#f6faff",
+            "on-surface-variant": "#1e658a",
+            "tertiary-container": "#2db7f2",
+            "background": "#f6faff",
+            "on-error": "#fff7f6",
+            "surface-container-highest": "#c7e7ff",
+            "on-secondary-fixed-variant": "#006093",
+            "surface-container-high": "#d3ebff",
+            "tertiary": "#00668b",
+            "tertiary-dim": "#005a7a",
+            "on-error-container": "#6e0a12",
+            "error-container": "#fa746f",
+            "inverse-primary": "#fcdf46",
+            "on-primary-fixed-variant": "#685900",
+            "tertiary-fixed": "#2db7f2",
+            "on-surface": "#00364f",
+            "on-tertiary-container": "#003044",
+            "on-primary-container": "#fffdfb",
+            "secondary": "#006499",
+            "on-primary-fixed": "#483d00",
+            "on-tertiary": "#f4faff",
+            "on-tertiary-fixed-variant": "#003a50",
+            "inverse-surface": "#00101b",
+            "surface-bright": "#f6faff",
+            "on-background": "#00364f",
+            "inverse-on-surface": "#84a0b6",
+            "surface-tint": "#6e5f00",
+            "secondary-container": "#cce5ff",
+            "tertiary-fixed-dim": "#05a9e3",
+            "primary": "#b91c1c",
+            "on-secondary": "#f6f9ff",
+            "surface-variant": "#c7e7ff",
+            "error": "#a83836",
+            "surface-container-low": "#eaf5ff",
+            "surface-dim": "#b5dfff",
+            "error-dim": "#67040d",
+            "on-secondary-container": "#005684",
+            "primary-dim": "#605300",
+            "secondary-fixed": "#cce5ff",
+            "primary-fixed-dim": "#c52b1b",
+            "secondary-fixed-dim": "#b1d9ff",
+            "on-tertiary-fixed": "#00121d",
+            "outline": "#4181a8",
+            "outline-variant": "#7cb9e2",
+            "on-primary": "#fff8ea",
+            "primary-fixed": "#fcdf46"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Playfair Display"
+            ],
+            "display": [
+              "Playfair Display"
+            ],
+            "body": [
+              "Plus Jakarta Sans"
+            ],
+            "label": [
+              "Plus Jakarta Sans"
+            ],
+            "mono": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .sky-fluid-bg {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 42%),
+        radial-gradient(circle at 86% 14%, rgba(220, 56, 38, 0.16) 0%, rgba(167, 139, 250, 0.18) 26%, rgba(220, 56, 38, 0) 44%),
+        radial-gradient(circle at 75% 82%, rgba(45, 183, 242, 0.45) 0%, rgba(45, 183, 242, 0) 48%),
+        linear-gradient(135deg, #b5dfff 0%, #7cb9e2 35%, #2db7f2 72%, #006499 100%);
+    }
+    .liquid-glass {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.78),
+        0 14px 36px -12px rgba(0, 54, 79, 0.16);
+    }
+    .liquid-glass-card {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.82),
+        0 12px 30px -10px rgba(0, 54, 79, 0.14);
+    }
+    .violet-grain-glass {
+      background-color: rgba(240, 232, 255, 0.56) !important;
+      background-image:
+        linear-gradient(145deg, rgba(248, 243, 255, 0.42) 0%, rgba(226, 214, 255, 0.22) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.56  0 0 0 0 0.42  0 0 0 0 0.96  0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") !important;
+      background-size: auto, 140px 140px;
+    }
+    .active-card-glow {
+      box-shadow:
+        inset 0 1px 0 rgba(248, 240, 255, 0.92),
+        0 0 0 2px #dc3826,
+        0 16px 36px -10px rgba(220, 56, 38, 0.36);
+    }
+  </style>
+</head>
+<body class="font-body text-on-surface sky-fluid-bg min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container">
+<div class="min-h-screen w-full p-4 md:p-6 flex flex-col lg:flex-row gap-5 max-w-[1600px] mx-auto">
+<!-- Floating Crystal Liquid Glass Sidebar (Left, 252px wide on desktop) -->
+<aside class="violet-grain-glass w-full lg:w-[252px] shrink-0 bg-surface-container/60 dark:bg-inverse-surface/60 backdrop-blur-xl rounded-3xl border border-surface-container-lowest/80 dark:border-outline-variant/30 shadow-lg liquid-glass flex flex-col justify-between p-4 lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)]">
+<!-- Top Section: Brand + Navigation -->
+<div class="flex flex-col gap-6">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-1 pt-1">
+<div aria-label="Icône squircle azur et rouge ambre Driftely" class="w-11 h-11 rounded-2xl p-[2px] shadow-md shrink-0" style="background: linear-gradient(135deg, #2db7f2 0%, #006499 48%, #dc3826 100%); box-shadow: 0 4px 14px rgba(220, 56, 38, 0.32);">
+<div class="w-full h-full rounded-[14px] bg-surface-container-lowest/30 backdrop-blur-md flex items-center justify-center relative overflow-hidden">
+<div class="absolute -top-2 -left-2 w-8 h-8 rounded-full bg-surface-container-lowest/50 blur-sm"></div>
+<span class="material-symbols-outlined text-surface-container-lowest text-2xl relative z-10" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+<div class="min-w-0">
+<div class="font-headline italic text-2xl font-semibold text-on-surface dark:text-inverse-on-surface leading-none tracking-tight">Driftely</div>
+<div class="text-xs font-medium text-on-surface-variant mt-1">KDE Plasma 6</div>
+</div>
+</div>
+<!-- Primary Navigation -->
+<nav aria-label="Navigation principale" class="flex flex-col gap-1.5">
+<!-- Active Item: Bibliothèque -->
+<a class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-surface-container-lowest/75 border border-surface-container-lowest shadow-sm violet-grain-glass text-[#b91c1c] font-bold transition-all active:scale-95 duration-200" href="#">
+<span class="w-1.5 h-5 rounded-full bg-primary-container shadow-sm"></span>
+<span class="material-symbols-outlined text-[20px] text-[#dc3826]" style="font-variation-settings: 'FILL' 1;">photo_library</span>
+<span class="text-sm">Bibliothèque</span>
+</a>
+<!-- Inactive Item: Écrans & Lecture -->
+<a class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-on-surface-variant dark:text-surface-variant font-medium hover:bg-surface-container-lowest/40 dark:hover:bg-surface-container/10 transition-colors active:scale-95 duration-200" href="#">
+<span class="w-1.5 h-5 rounded-full bg-transparent"></span>
+<span class="material-symbols-outlined text-[20px]">monitor</span>
+<span class="text-sm">Écrans &amp; Lecture</span>
+</a>
+<!-- Inactive Item: Règles & Système -->
+<a class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-on-surface-variant dark:text-surface-variant font-medium hover:bg-surface-container-lowest/40 dark:hover:bg-surface-container/10 transition-colors active:scale-95 duration-200" href="#">
+<span class="w-1.5 h-5 rounded-full bg-transparent"></span>
+<span class="material-symbols-outlined text-[20px]">tune</span>
+<span class="text-sm">Règles &amp; Système</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Section: Now Playing Preview Dock + Status Footer -->
+<div class="flex flex-col gap-3 mt-6 lg:mt-0">
+<!-- Now Playing Preview Dock -->
+<div class="rounded-2xl bg-surface-container-lowest/55 border border-surface-container-lowest/80 p-2.5 shadow-sm" id="now-playing-dock">
+<div class="relative aspect-video w-full rounded-xl overflow-hidden mb-2">
+<img class="w-full h-full object-cover" data-alt="Sunlit Mediterranean azure ocean waves with crystal clear turquoise water refracting bright morning sunlight, soft liquid glass highlights and airy sky-blue horizon, ultra-clean editorial wallpaper photography in a luminous light-mode palette." id="dock-thumb" src="https://lh3.googleusercontent.com/aida-public/AB6AXuASzarTeX5ma6VpnzRtMB4oNrLdvWzJRLL-i4w6hC4RmsQKX_hG0dZw2X_trHIYB8k-LZoLPEB_ysE5ILKJdmwEiW4_SGBtTDnO03h1r4PpqW3nhUvkAJ0PotHOkSGMJFmuEMCkAfySwtDYpBuRHZMAwmCt-r0rI5Cq8EUMB2jW5AZNwLCzE0nIgqIz_aG2od1quP_v2cHowwIlRT0nPMVDxBFiP6ARylhaBmKlw9-QPtxFGSuX_iDl8WAw-gQHzA"/>
+<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container text-[10px] font-bold shadow-sm">Actif</span>
+</div>
+<div class="px-1">
+<div class="font-headline italic font-semibold text-sm text-on-surface truncate" id="dock-title">Horizons d'Azur 4K</div>
+<div class="text-[11px] font-mono text-on-surface-variant mt-0.5">Écran 0 • Actif</div>
+</div>
+</div>
+<!-- Status Footer -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest/45 border border-surface-container-lowest/70 text-xs font-medium text-on-surface">
+<span class="w-2 h-2 rounded-full bg-tertiary-container animate-pulse shrink-0"></span>
+<span class="material-symbols-outlined text-[15px] text-secondary">check_circle</span>
+<span class="truncate">Plugin Plasma 6 actif</span>
+</div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest/45 border border-surface-container-lowest/70 text-xs font-medium text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary-container shrink-0"></span>
+<span class="material-symbols-outlined text-[15px] text-[#dc3826]">play_circle</span>
+<span class="truncate">Lecture continue active</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Column -->
+<div class="flex-1 flex flex-col gap-5 min-w-0">
+<!-- Floating Crystal Command Topbar -->
+<header class="violet-grain-glass bg-surface-container/60 dark:bg-inverse-surface/60 backdrop-blur-xl rounded-2xl w-full border border-surface-container-lowest/80 dark:border-outline-variant/30 shadow-md liquid-glass flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+<!-- Left Group -->
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="text-xs font-semibold text-on-surface-variant">Écran cible</span>
+<button class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-lowest/65 border border-surface-container-lowest text-sm font-semibold text-on-surface hover:bg-surface-container-lowest/85 transition-colors active:scale-95 duration-200" type="button">
+<span>Tous les écrans</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-sm font-medium text-on-surface hover:bg-surface-container-lowest/80 transition-colors active:scale-95 duration-200" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">refresh</span>
+<span>Actualiser</span>
+</button>
+</div>
+<!-- Right Group -->
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-surface-container-lowest/65 border border-surface-container-lowest text-sm font-semibold text-on-surface hover:bg-surface-container-lowest/90 transition-colors active:scale-95 duration-200" type="button">
+<span>+ Vidéo / Média local</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary-container text-on-primary-container text-sm font-bold shadow-sm hover:bg-primary-fixed-dim transition-colors active:scale-95 duration-200" type="button">
+<span>+ URL / YouTube</span>
+</button>
+</div>
+</header>
+<!-- Editorial Header & Library Filter Toolbar -->
+<section class="flex flex-col md:flex-row md:items-center justify-between gap-4 px-1">
+<h1 class="font-headline italic font-semibold text-3xl md:text-4xl text-on-surface tracking-tight">Bibliothèque</h1>
+<div class="flex flex-wrap items-center gap-3">
+<!-- Segmented Frosted Glass Filter Track -->
+<div aria-label="Filtrer par type" class="violet-grain-glass inline-flex items-center p-1 rounded-full bg-surface-container/60 backdrop-blur-xl border border-surface-container-lowest/80 shadow-sm" role="tablist">
+<button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary-container text-on-primary-container shadow-sm transition-all" data-filter="all" type="button">Tout</button>
+<button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-all" data-filter="video" type="button">Vidéos</button>
+<button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-all" data-filter="web" type="button">Web / HTML</button>
+<button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-all" data-filter="image" type="button">Images</button>
+</div>
+<!-- Search Input -->
+<div class="relative w-full sm:w-64">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full pl-10 pr-4 py-2 rounded-full bg-surface-container/60 backdrop-blur-xl border border-surface-container-lowest/80 text-sm text-on-surface placeholder:text-on-surface-variant/75 focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm" id="wallpaper-search" placeholder="Rechercher un fond d'écran..." type="search"/>
+</div>
+</div>
+</section>
+<!-- Primary Content Area — Wallpaper Card Grid (3 columns) -->
+<main class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pb-8" id="wallpaper-grid">
+<!-- Card 1: Horizons d'Azur 4K (Active) -->
+<article class="wallpaper-card violet-grain-glass group bg-surface-container/60 backdrop-blur-xl rounded-[20px] border border-surface-container-lowest/90 overflow-hidden flex flex-col active-card-glow transition-all duration-300" data-title="Horizons d'Azur 4K" data-type="video">
+<div class="relative aspect-video w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Sunlit Mediterranean azure ocean waves with crystal clear turquoise water refracting bright morning sunlight, soft liquid glass highlights and airy sky-blue horizon, ultra-clean editorial wallpaper photography in a luminous light-mode palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5TQ-gyZW1-NvBSIQXx-2mpwWSWTU-4rqsulnnr3TrUU3yHLxCoGpP0NwtpEdrqCYyFsSVFX6A6o-68dJUXsQAXK53-jkIWhAtf6EyPLv9XhUAEHt-g35QbV6t90r9JvJdqbVa6KKNx-4NHf0Vb1ZJ-bi7RGxkigGojWrN0fKt86LBdfOqKPE2fyHNoHcsYJypkoAlaYSTz-fzHzSoKuON71Y6CLkPWJXt7cKivo4QGwUH1TPtORj2UrbVsmaMVg"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/75 backdrop-blur-md text-[11px] font-bold text-on-surface tracking-wide shadow-sm">VIDÉO</span>
+<span class="active-badge absolute top-3 right-3 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-[11px] font-bold shadow-sm">Actif</span>
+</div>
+<div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+<div>
+<h2 class="font-headline italic font-semibold text-xl text-on-surface leading-snug">Horizons d'Azur 4K</h2>
+<div class="flex items-center justify-between text-xs font-mono text-on-surface-variant mt-1.5 tabular-nums">
+<span>3840×2160 • H264</span>
+<span>0:42</span>
+</div>
+<div class="mt-2.5">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-[11px] font-medium text-on-surface-variant">16:9 • Compatible écran</span>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<button class="apply-btn flex-1 py-2 px-4 rounded-full bg-primary-container text-on-primary-container text-xs font-bold shadow-sm hover:bg-primary-fixed-dim transition-colors active:scale-95 duration-200" type="button">Appliquer</button>
+<button class="py-2 px-4 rounded-full bg-surface-container-lowest/65 border border-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container-lowest/90 transition-colors active:scale-95 duration-200" type="button">Adapter</button>
+<button aria-label="Supprimer" class="p-2 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-on-surface-variant hover:text-error hover:bg-error-container/20 transition-colors active:scale-95 duration-200" type="button">
+<span class="material-symbols-outlined text-[18px] block">delete</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 2: Rayons d'Agrumes -->
+<article class="wallpaper-card violet-grain-glass group bg-surface-container/60 backdrop-blur-xl rounded-[20px] border border-surface-container-lowest/80 overflow-hidden flex flex-col liquid-glass-card transition-all duration-300" data-title="Rayons d'Ambre" data-type="video">
+<div class="relative aspect-video w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Golden citrus-yellow sunbeams refracting through translucent crystal glass waves over a bright sky-blue backdrop, luminous light-mode abstract liquid glass artwork with crisp specular highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwlTK-FJb4vBOHw3Kf1M0xkOEtpVYxr3zBdDYRdZu-bkcJ4RxfxrDeWgtZtA2LqoRps0zK-9DU_ZAZQksN6NZxVh5229Bm09ESSqJRywopKM0fK_t_Q5VPYDzR-m8uD4tfvgdBxZXh0pjuPTW4MDXOh5AnxB3bfSGD184vFjvC8b55ogFD-QDCaTgLUFufaqAKjmRZDl5MjtvNbxE4iHu0tnTfZvtqHfmCWI61o5dT5fTjoGlt9Wi9iclYSohQvA"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/75 backdrop-blur-md text-[11px] font-bold text-on-surface tracking-wide shadow-sm">VIDÉO</span>
+<span class="active-badge hidden absolute top-3 right-3 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-[11px] font-bold shadow-sm">Actif</span>
+</div>
+<div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+<div>
+<h2 class="font-headline italic font-semibold text-xl text-on-surface leading-snug">Rayons d'Ambre</h2>
+<div class="flex items-center justify-between text-xs font-mono text-on-surface-variant mt-1.5 tabular-nums">
+<span>2560×1440 • VP9</span>
+<span>1:15</span>
+</div>
+<div class="mt-2.5">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-[11px] font-medium text-on-surface-variant">16:9 • Compatible écran</span>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<button class="apply-btn flex-1 py-2 px-4 rounded-full bg-primary-container text-on-primary-container text-xs font-bold shadow-sm hover:bg-primary-fixed-dim transition-colors active:scale-95 duration-200" type="button">Appliquer</button>
+<button class="py-2 px-4 rounded-full bg-surface-container-lowest/65 border border-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container-lowest/90 transition-colors active:scale-95 duration-200" type="button">Adapter</button>
+<button aria-label="Supprimer" class="p-2 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-on-surface-variant hover:text-error hover:bg-error-container/20 transition-colors active:scale-95 duration-200" type="button">
+<span class="material-symbols-outlined text-[18px] block">delete</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 3: Prisme Irisé -->
+<article class="wallpaper-card violet-grain-glass group bg-surface-container/60 backdrop-blur-xl rounded-[20px] border border-surface-container-lowest/80 overflow-hidden flex flex-col liquid-glass-card transition-all duration-300" data-title="Prisme Irisé" data-type="web">
+<div class="relative aspect-video w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Iridescent crystal glass prism floating in a bright sunlit azure sky, casting soft rainbow dispersion and citrus-yellow caustics, minimalist 3D shader art in a radiant light-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtPUvANILbMfEYSe7Zua7pB9dUcRikHaI9BTm-QR4m8LB5c7ixCp2gJUDHWt78D8AFa2KjD8mQlicgWCPOtvz4sZczsd6T5XJIBLV_qacZfWk6Ru8EcZ3S4wtZiL3PxcJ0V9lu5UAa5SzqRIWsWaTcT2kE6OWfdKF_Srz5GJ4Nz-M2AHvzp83UyWnenJ0OlbXTcWz4RwRB4YK8PzRJdhYc6TyVbXWCScgmv6G8fXbBfBdZ--3UkI2bsZcff3dQmQ"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/75 backdrop-blur-md text-[11px] font-bold text-on-surface tracking-wide shadow-sm">WEB / HTML</span>
+<span class="active-badge hidden absolute top-3 right-3 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-[11px] font-bold shadow-sm">Actif</span>
+</div>
+<div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+<div>
+<h2 class="font-headline italic font-semibold text-xl text-on-surface leading-snug">Prisme Irisé</h2>
+<div class="flex items-center justify-between text-xs font-mono text-on-surface-variant mt-1.5 tabular-nums">
+<span>Interactif • WebGL</span>
+<span>∞</span>
+</div>
+<div class="mt-2.5">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-[11px] font-medium text-on-surface-variant">16:9 • Compatible écran</span>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<button class="apply-btn flex-1 py-2 px-4 rounded-full bg-primary-container text-on-primary-container text-xs font-bold shadow-sm hover:bg-primary-fixed-dim transition-colors active:scale-95 duration-200" type="button">Appliquer</button>
+<button aria-label="Supprimer" class="p-2 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-on-surface-variant hover:text-error hover:bg-error-container/20 transition-colors active:scale-95 duration-200" type="button">
+<span class="material-symbols-outlined text-[18px] block">delete</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 4: Aube Alpine -->
+<article class="wallpaper-card violet-grain-glass group bg-surface-container/60 backdrop-blur-xl rounded-[20px] border border-surface-container-lowest/80 overflow-hidden flex flex-col liquid-glass-card transition-all duration-300" data-title="Aube Alpine" data-type="video">
+<div class="relative aspect-video w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Misty alpine mountain peaks at dawn bathed in clear sky-blue and soft golden citrus morning light, serene editorial landscape photography with crisp atmospheric depth." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB90ayDEn8CdUnwind5lsVzOzLte3VYCFbBCLTGXZq_ww1EPrxW915v6W8gh8rprlBx1rQ_ZBevXseO9_4GF4GzGwp69_hbRy3FY7UQdouDdn5l1lMe03cKTX-tLPb0vW2PaSOcS6s4_XZDIJx_0yjx8E0fvNVjfKGSJ2PKWijlX8Atcc-XddUxvZdSZC_SwgtiObgDG9UfGKD6ZFcyYAMdQhMAylA1FtCxah2pMNEzRTwc910VUn5pd5d0UKting"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/75 backdrop-blur-md text-[11px] font-bold text-on-surface tracking-wide shadow-sm">YOUTUBE</span>
+<span class="active-badge hidden absolute top-3 right-3 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-[11px] font-bold shadow-sm">Actif</span>
+</div>
+<div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+<div>
+<h2 class="font-headline italic font-semibold text-xl text-on-surface leading-snug">Aube Alpine</h2>
+<div class="flex items-center justify-between text-xs font-mono text-on-surface-variant mt-1.5 tabular-nums">
+<span>3840×2160 • AV1</span>
+<span>12:30</span>
+</div>
+<div class="mt-2.5">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-[11px] font-medium text-on-surface-variant">16:9 • Compatible écran</span>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<button class="apply-btn flex-1 py-2 px-4 rounded-full bg-primary-container text-on-primary-container text-xs font-bold shadow-sm hover:bg-primary-fixed-dim transition-colors active:scale-95 duration-200" type="button">Appliquer</button>
+<button aria-label="Supprimer" class="p-2 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-on-surface-variant hover:text-error hover:bg-error-container/20 transition-colors active:scale-95 duration-200" type="button">
+<span class="material-symbols-outlined text-[18px] block">delete</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 5: Nuages de Cobalt -->
+<article class="wallpaper-card violet-grain-glass group bg-surface-container/60 backdrop-blur-xl rounded-[20px] border border-surface-container-lowest/80 overflow-hidden flex flex-col liquid-glass-card transition-all duration-300" data-title="Nuages de Cobalt" data-type="image">
+<div class="relative aspect-video w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Sunlit fluffy white cumulus clouds drifting across a vibrant cobalt and azure sky with warm citrus-gold rim lighting, bright editorial skyscape wallpaper." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBflRm9n_LKcpmKR7cFADj07dHivuvNDpWxX3aZIFbVMAq1TbIzA1G2-VMZqG8qKSlRm5Ka8QF9IIyqn_cvA7vP5EoKKeuadkp78z7mkgGTeLm27kTWUAKTXoNbmwH14tv0OmJX22N-LRQRczLVt1VAMQssBODpgFrpcCW5kNKEbgTYv1hu0N3SdLZz5uWC_vXKWm0A0azBREZSV_uAT5z3SNhkHznRnIhKIqj_rr_sO-ApFQFmx5nD-5iTQAP4LA"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/75 backdrop-blur-md text-[11px] font-bold text-on-surface tracking-wide shadow-sm">ADAPTÉ</span>
+<span class="active-badge hidden absolute top-3 right-3 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-[11px] font-bold shadow-sm">Actif</span>
+</div>
+<div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+<div>
+<h2 class="font-headline italic font-semibold text-xl text-on-surface leading-snug">Nuages de Cobalt</h2>
+<div class="flex items-center justify-between text-xs font-mono text-on-surface-variant mt-1.5 tabular-nums">
+<span>1080×1920 • H264</span>
+<span>0:28</span>
+</div>
+<div class="mt-2.5">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-[11px] font-medium text-on-surface-variant">9:16 → 16:9 • Fond flouté auto</span>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<button class="apply-btn flex-1 py-2 px-4 rounded-full bg-primary-container text-on-primary-container text-xs font-bold shadow-sm hover:bg-primary-fixed-dim transition-colors active:scale-95 duration-200" type="button">Appliquer</button>
+<button class="py-2 px-4 rounded-full bg-surface-container-lowest/65 border border-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container-lowest/90 transition-colors active:scale-95 duration-200" type="button">Adapter</button>
+<button aria-label="Supprimer" class="p-2 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-on-surface-variant hover:text-error hover:bg-error-container/20 transition-colors active:scale-95 duration-200" type="button">
+<span class="material-symbols-outlined text-[18px] block">delete</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 6: Reflets d'Eau -->
+<article class="wallpaper-card violet-grain-glass group bg-surface-container/60 backdrop-blur-xl rounded-[20px] border border-surface-container-lowest/80 overflow-hidden flex flex-col liquid-glass-card transition-all duration-300" data-title="Reflets d'Eau" data-type="video">
+<div class="relative aspect-video w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Minimalist architectural water reflections on a serene infinity pool under a bright azure sky, soft ripples and crisp sunlight geometry in a luminous light-mode palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDsrj1qRu4sgAZG1TeOLhOr-NJ0i8JXb1QRLX1PY-0RbEmcEG_tNDzzW7PM2PJOILJdl5or8p2qsmIyY4oQ6EO9cpoWIeUzjPV1iiT1xLgcapdj8nmMcTRyPniAs1uOSnMCQisv31K4W8567BbVoPzgwzkk0BLftG93DR4UB4kh67iuxZPC1fSFlKL1fL78NgrzqqJVgjwInN0HfdHYkBohxNpy2v5oTbk3zZPH7CDj90BHv2jCRBEPDoYHoyuZ8g"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/75 backdrop-blur-md text-[11px] font-bold text-on-surface tracking-wide shadow-sm">VIDÉO</span>
+<span class="active-badge hidden absolute top-3 right-3 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-[11px] font-bold shadow-sm">Actif</span>
+</div>
+<div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+<div>
+<h2 class="font-headline italic font-semibold text-xl text-on-surface leading-snug">Reflets d'Eau</h2>
+<div class="flex items-center justify-between text-xs font-mono text-on-surface-variant mt-1.5 tabular-nums">
+<span>2560×1440 • H264</span>
+<span>0:55</span>
+</div>
+<div class="mt-2.5">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-[11px] font-medium text-on-surface-variant">16:9 • Compatible écran</span>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<button class="apply-btn flex-1 py-2 px-4 rounded-full bg-primary-container text-on-primary-container text-xs font-bold shadow-sm hover:bg-primary-fixed-dim transition-colors active:scale-95 duration-200" type="button">Appliquer</button>
+<button class="py-2 px-4 rounded-full bg-surface-container-lowest/65 border border-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container-lowest/90 transition-colors active:scale-95 duration-200" type="button">Adapter</button>
+<button aria-label="Supprimer" class="p-2 rounded-full bg-surface-container-lowest/55 border border-surface-container-lowest/80 text-on-surface-variant hover:text-error hover:bg-error-container/20 transition-colors active:scale-95 duration-200" type="button">
+<span class="material-symbols-outlined text-[18px] block">delete</span>
+</button>
+</div>
+</div>
+</article>
+</main>
+</div>
+</div>
+<script>
+    (function () {
+      const filterPills = document.querySelectorAll('.filter-pill');
+      const searchInput = document.getElementById('wallpaper-search');
+      const cards = document.querySelectorAll('.wallpaper-card');
+      const dockTitle = document.getElementById('dock-title');
+      const dockThumb = document.getElementById('dock-thumb');
+
+      let activeFilter = 'all';
+
+      function updateVisibility() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        cards.forEach((card) => {
+          const type = card.getAttribute('data-type');
+          const title = (card.getAttribute('data-title') || '').toLowerCase();
+          const matchesFilter = activeFilter === 'all' || type === activeFilter;
+          const matchesSearch = !query || title.includes(query);
+          card.classList.toggle('hidden', !(matchesFilter && matchesSearch));
+        });
+      }
+
+      filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeFilter = pill.getAttribute('data-filter');
+          filterPills.forEach((p) => {
+            p.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-bold', 'shadow-sm');
+            p.classList.add('text-on-surface-variant', 'font-semibold');
+          });
+          pill.classList.add('bg-primary-container', 'text-on-primary-container', 'font-bold', 'shadow-sm');
+          pill.classList.remove('text-on-surface-variant', 'font-semibold');
+          updateVisibility();
+        });
+      });
+
+      searchInput.addEventListener('input', updateVisibility);
+
+      document.querySelectorAll('.apply-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const card = e.currentTarget.closest('.wallpaper-card');
+          cards.forEach((c) => {
+            c.classList.remove('active-card-glow');
+            c.classList.add('liquid-glass-card');
+            const badge = c.querySelector('.active-badge');
+            if (badge) badge.classList.add('hidden');
+          });
+          card.classList.add('active-card-glow');
+          card.classList.remove('liquid-glass-card');
+          const activeBadge = card.querySelector('.active-badge');
+          if (activeBadge) activeBadge.classList.remove('hidden');
+
+          const title = card.getAttribute('data-title');
+          const img = card.querySelector('img');
+          if (dockTitle && title) dockTitle.textContent = title;
+          if (dockThumb && img) dockThumb.src = img.src;
+        });
+      });
+    })();
+  </script>
+</body></html>

@@ -1,0 +1,23 @@
+{
+  "projectId": "5534272162645833294",
+  "title": "Driftely Wallpaper — Liquid Glass Redesign",
+  "screens": [
+    {
+      "screenId": "b0951920301549728ede2169452b305e",
+      "title": "Driftely Wallpaper — Bibliothèque (Azur, Rouge Ambre & Givre Violet)",
+      "deviceType": "DESKTOP",
+      "slug": "library"
+    }
+  ],
+  "designSystem": {
+    "assetId": "13826580839044978906",
+    "displayName": "Driftely Azur, Rouge Ambre & Givre Violet",
+    "primaryColor": "#DC3826",
+    "secondaryColor": "#0EA5E9",
+    "tertiaryColor": "#A78BFA",
+    "backgroundColor": "#EFE6FF",
+    "headlineFont": "PLAYFAIR_DISPLAY",
+    "bodyFont": "PLUS_JAKARTA_SANS",
+    "roundness": "ROUND_TWELVE"
+  }
+}

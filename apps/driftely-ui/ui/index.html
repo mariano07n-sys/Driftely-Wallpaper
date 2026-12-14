@@ -4,105 +4,185 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Driftely Wallpaper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <div class="sky-backdrop" aria-hidden="true">
+      <div class="sky-orb sky-orb-sun"></div>
+      <div class="sky-orb sky-orb-amber"></div>
+      <div class="sky-orb sky-orb-azure"></div>
+    </div>
+
     <div class="app-shell">
-      <aside class="sidebar">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor" />
-            </svg>
+      <aside class="sidebar glass-surface">
+        <div class="sidebar-top">
+          <div class="brand">
+            <div class="brand-mark">
+              <img src="assets/brand-icon.png" alt="Logo Driftely" class="brand-icon" />
+            </div>
+            <div class="brand-text">
+              <div class="brand-title">Driftely</div>
+              <div class="brand-sub">KDE Plasma 6</div>
+            </div>
           </div>
-          <div>
-            <div class="brand-title">Driftely</div>
-            <div class="brand-sub">KDE Plasma 6</div>
-          </div>
+
+          <nav class="nav" aria-label="Navigation principale">
+            <button class="nav-btn active" data-view="library" type="button">
+              <span class="nav-indicator" aria-hidden="true"></span>
+              <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="2" />
+                <rect x="14" y="3" width="7" height="7" rx="2" />
+                <rect x="3" y="14" width="7" height="7" rx="2" />
+                <rect x="14" y="14" width="7" height="7" rx="2" />
+              </svg>
+              <span>Bibliothèque</span>
+            </button>
+            <button class="nav-btn" data-view="screens" type="button">
+              <span class="nav-indicator" aria-hidden="true"></span>
+              <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="14" rx="2.5" />
+                <path d="M8 21h8M12 18v3" />
+              </svg>
+              <span>Écrans &amp; Lecture</span>
+            </button>
+            <button class="nav-btn" data-view="settings" type="button">
+              <span class="nav-indicator" aria-hidden="true"></span>
+              <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              <span>Règles &amp; Système</span>
+            </button>
+          </nav>
         </div>
 
-        <nav class="nav" aria-label="Navigation principale">
-          <button class="nav-btn active" data-view="library">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="7" height="7" rx="1.5" />
-              <rect x="14" y="3" width="7" height="7" rx="1.5" />
-              <rect x="3" y="14" width="7" height="7" rx="1.5" />
-              <rect x="14" y="14" width="7" height="7" rx="1.5" />
-            </svg>
-            <span>Bibliothèque</span>
-          </button>
-          <button class="nav-btn" data-view="screens">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="4" width="20" height="14" rx="2" />
-              <path d="M8 21h8M12 18v3" />
-            </svg>
-            <span>Écrans &amp; Lecture</span>
-          </button>
-          <button class="nav-btn" data-view="settings">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-            <span>Règles &amp; Système</span>
-          </button>
-        </nav>
-
         <div class="sidebar-footer">
-          <div class="status-pill" id="plugin-status-pill">Vérification KDE...</div>
-          <div class="status-pill muted" id="daemon-status-pill">Surveillance inactive</div>
+          <button class="now-playing-dock" id="now-playing-dock" type="button" title="Voir les contrôles de lecture">
+            <div class="dock-thumb-wrap">
+              <img id="dock-thumb" class="dock-thumb hidden" alt="" />
+              <div id="dock-thumb-empty" class="dock-thumb-empty">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                  <polygon points="7 5 19 12 7 19 7 5" />
+                </svg>
+              </div>
+              <span class="dock-active-badge hidden" id="dock-active-badge">Actif</span>
+            </div>
+            <div class="dock-meta-wrap">
+              <div class="dock-title" id="dock-title">Aucun fond actif</div>
+              <div class="dock-meta" id="dock-meta">Sélectionnez un média</div>
+            </div>
+          </button>
+
+          <div class="status-stack">
+            <div class="status-pill" id="plugin-status-pill">Vérification KDE...</div>
+            <div class="status-pill muted" id="daemon-status-pill">Surveillance inactive</div>
+          </div>
         </div>
       </aside>
 
       <div class="workspace">
-        <header class="topbar">
+        <header class="topbar glass-surface">
           <div class="topbar-left">
-            <label class="field-inline">
-              <span>Écran cible</span>
+            <label class="field-inline" for="screen-select">
+              <span class="field-inline-label">Écran cible</span>
               <select id="screen-select">
                 <option value="all">Tous les écrans</option>
               </select>
             </label>
-            <button class="btn btn-ghost" id="btn-refresh-screens" title="Actualiser les écrans Plasma">
-              Actualiser
+            <button class="btn btn-glass" id="btn-refresh-screens" title="Actualiser les écrans Plasma" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+              <span>Actualiser</span>
             </button>
           </div>
 
           <div class="topbar-actions">
-            <button class="btn btn-secondary" id="btn-import-files">+ Vidéo / Média local</button>
-            <button class="btn btn-primary" id="btn-open-url-modal">+ URL / YouTube</button>
+            <button class="btn btn-glass" id="btn-import-files" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Vidéo / Média local</span>
+            </button>
+            <button class="btn btn-primary" id="btn-open-url-modal" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>URL / YouTube</span>
+            </button>
           </div>
         </header>
 
-        <div class="banner hidden" id="plugin-banner">
-          <div>
+        <div class="banner glass-surface hidden" id="plugin-banner">
+          <div class="banner-copy">
             <strong>Plugin Plasma 6 non installé</strong>
             <span>Installez <code>org.driftely.wallpaper</code> pour activer la lecture sur votre bureau.</span>
           </div>
-          <button class="btn btn-primary" id="btn-install-plugins-banner">Installer maintenant</button>
+          <button class="btn btn-primary" id="btn-install-plugins-banner" type="button">Installer maintenant</button>
         </div>
 
         <main class="main-area">
           <!-- VUE BIBLIOTHEQUE -->
           <section class="view active" id="view-library">
-            <div class="toolbar">
-              <div class="filter-pills" role="tablist">
-                <button class="pill active" data-filter="all">Tout</button>
-                <button class="pill" data-filter="video">Vidéos</button>
-                <button class="pill" data-filter="web">Web / HTML</button>
-                <button class="pill" data-filter="image">Images</button>
+            <div class="view-header">
+              <div class="view-heading-group">
+                <h1 class="view-title">Bibliothèque</h1>
+                <span class="count-chip" id="library-count">0 fond</span>
               </div>
-              <input type="search" id="search-input" class="search-input" placeholder="Rechercher un fond d'écran..." />
+
+              <div class="toolbar">
+                <div class="filter-pills glass-surface" role="tablist" aria-label="Filtrer par type">
+                  <button class="pill active" data-filter="all" type="button">Tout</button>
+                  <button class="pill" data-filter="video" type="button">Vidéos</button>
+                  <button class="pill" data-filter="web" type="button">Web / HTML</button>
+                  <button class="pill" data-filter="image" type="button">Images</button>
+                </div>
+
+                <div class="search-wrap">
+                  <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                  </svg>
+                  <input
+                    type="search"
+                    id="search-input"
+                    class="search-input glass-surface"
+                    placeholder="Rechercher un fond d'écran..."
+                  />
+                </div>
+              </div>
             </div>
 
-            <div id="library-empty" class="empty-state hidden">
+            <div id="library-empty" class="empty-state glass-surface hidden">
+              <div class="empty-emblem" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="3" />
+                  <polygon points="10 9.5 15.5 12 10 14.5 10 9.5" />
+                </svg>
+              </div>
               <div class="empty-title">Votre bibliothèque Driftely est vide</div>
               <p>
                 Glissez-déposez des fichiers vidéo (MP4, WebM, MKV), des packs HTML/Web ou importez une URL YouTube.
               </p>
               <div class="empty-actions">
-                <button class="btn btn-secondary" id="btn-empty-file">Importer une vidéo locale</button>
-                <button class="btn btn-secondary" id="btn-empty-folder">Importer un dossier HTML</button>
-                <button class="btn btn-primary" id="btn-empty-url">Importer depuis YouTube / URL</button>
+                <button class="btn btn-glass" id="btn-empty-file" type="button">Importer une vidéo locale</button>
+                <button class="btn btn-glass" id="btn-empty-folder" type="button">Importer un dossier HTML</button>
+                <button class="btn btn-primary" id="btn-empty-url" type="button">Importer depuis YouTube / URL</button>
+              </div>
+            </div>
+
+            <div id="library-no-results" class="empty-state glass-surface hidden">
+              <div class="empty-title">Aucun fond ne correspond à votre recherche</div>
+              <p>Essayez un autre mot-clé ou affichez l'ensemble des formats de votre bibliothèque.</p>
+              <div class="empty-actions">
+                <button class="btn btn-glass" id="btn-reset-filters" type="button">Réinitialiser les filtres</button>
               </div>
             </div>
 
@@ -111,9 +191,20 @@
 
           <!-- VUE ECRANS & LECTURE -->
           <section class="view" id="view-screens">
+            <div class="view-header">
+              <div class="view-heading-group">
+                <h1 class="view-title">Écrans &amp; Lecture</h1>
+                <span class="count-chip" id="controls-target-label">Tous les écrans</span>
+              </div>
+            </div>
+
             <div class="split-layout">
-              <div class="panel">
-                <h2>Contrôles de lecture (<span id="controls-target-label">Tous les écrans</span>)</h2>
+              <div class="panel glass-surface">
+                <div class="panel-head">
+                  <h2>Contrôles de lecture</h2>
+                  <span class="panel-subtitle">Synchronisation temps réel Plasma 6</span>
+                </div>
+
                 <div class="control-stack">
                   <label class="control-row">
                     <span>Ajustement à l'écran</span>
@@ -128,32 +219,41 @@
 
                   <label class="toggle-row">
                     <span>Couper le son (muet)</span>
-                    <input type="checkbox" id="ctrl-muted" checked />
+                    <input type="checkbox" class="glass-switch" id="ctrl-muted" checked />
                   </label>
 
                   <label class="control-row">
-                    <span>Volume audio (<strong id="ctrl-volume-val">0%</strong>)</span>
+                    <span class="control-label-split">
+                      <span>Volume audio</span>
+                      <strong class="value-chip" id="ctrl-volume-val">0%</strong>
+                    </span>
                     <input type="range" id="ctrl-volume" min="0" max="100" step="5" value="0" />
                   </label>
 
                   <label class="control-row">
-                    <span>Vitesse de lecture (<strong id="ctrl-speed-val">1.00x</strong>)</span>
+                    <span class="control-label-split">
+                      <span>Vitesse de lecture</span>
+                      <strong class="value-chip" id="ctrl-speed-val">1.00x</strong>
+                    </span>
                     <input type="range" id="ctrl-speed" min="0.25" max="2.0" step="0.05" value="1.0" />
                   </label>
 
                   <label class="toggle-row">
                     <span>Interaction souris (fonds Web / HTML)</span>
-                    <input type="checkbox" id="ctrl-web-interactive" />
+                    <input type="checkbox" class="glass-switch" id="ctrl-web-interactive" />
                   </label>
 
                   <div class="panel-actions">
-                    <button class="btn btn-primary" id="btn-apply-controls">Appliquer les réglages</button>
+                    <button class="btn btn-primary" id="btn-apply-controls" type="button">Appliquer les réglages</button>
                   </div>
                 </div>
               </div>
 
-              <div class="panel">
-                <h2>Écrans détectés par KDE Plasma</h2>
+              <div class="panel glass-surface">
+                <div class="panel-head">
+                  <h2>Écrans détectés par KDE Plasma</h2>
+                  <span class="panel-subtitle">État des conteneurs et sources actives</span>
+                </div>
                 <div id="screens-list" class="screens-list"></div>
               </div>
             </div>
@@ -161,43 +261,56 @@
 
           <!-- VUE REGLES & SYSTEME -->
           <section class="view" id="view-settings">
+            <div class="view-header">
+              <div class="view-heading-group">
+                <h1 class="view-title">Règles &amp; Système</h1>
+                <span class="count-chip">Configuration &amp; Outils</span>
+              </div>
+            </div>
+
             <div class="split-layout">
-              <div class="panel">
-                <h2>Comportement de l'application</h2>
+              <div class="panel glass-surface">
+                <div class="panel-head">
+                  <h2>Comportement de l'application</h2>
+                  <span class="panel-subtitle">Démarrage, zone de notification et téléchargement</span>
+                </div>
                 <div class="control-stack">
                   <label class="toggle-row">
                     <span>Réduire dans la zone de notification à la fermeture</span>
-                    <input type="checkbox" id="set-minimize-tray" checked />
+                    <input type="checkbox" class="glass-switch" id="set-minimize-tray" checked />
                   </label>
                   <label class="toggle-row">
                     <span>Démarrer Driftely en arrière-plan à la connexion KDE</span>
-                    <input type="checkbox" id="set-autostart" checked />
+                    <input type="checkbox" class="glass-switch" id="set-autostart" checked />
                   </label>
                   <label class="toggle-row">
                     <span>Lancer / restaurer le fond d'écran directement au démarrage</span>
-                    <input type="checkbox" id="set-startup-restore" checked />
+                    <input type="checkbox" class="glass-switch" id="set-startup-restore" checked />
                   </label>
                   <label class="control-row">
                     <span>Qualité yt-dlp par défaut</span>
                     <input type="text" id="set-ytdlp-quality" />
                   </label>
                   <div class="panel-actions">
-                    <button class="btn btn-primary" id="btn-save-settings">Enregistrer les paramètres</button>
+                    <button class="btn btn-primary" id="btn-save-settings" type="button">Enregistrer les paramètres</button>
                   </div>
                 </div>
               </div>
 
-              <div class="panel">
-                <h2>Intégration KDE Plasma 6 &amp; Outils</h2>
+              <div class="panel glass-surface">
+                <div class="panel-head">
+                  <h2>Intégration KDE Plasma 6 &amp; Outils</h2>
+                  <span class="panel-subtitle">Diagnostic des dépendances système</span>
+                </div>
                 <div id="diagnostics-list" class="diagnostics-list"></div>
                 <div class="panel-actions">
-                  <button class="btn btn-secondary" id="btn-install-plugins">
+                  <button class="btn btn-glass" id="btn-install-plugins" type="button">
                     Installer / Mettre à jour le plugin KDE
                   </button>
-                  <button class="btn btn-secondary" id="btn-restore-now">
+                  <button class="btn btn-glass" id="btn-restore-now" type="button">
                     Relancer les fonds d'écran maintenant
                   </button>
-                  <button class="btn btn-ghost" id="btn-import-folder-settings">
+                  <button class="btn btn-ghost" id="btn-import-folder-settings" type="button">
                     Importer un dossier HTML
                   </button>
                 </div>
@@ -210,15 +323,15 @@
 
     <!-- MODALE IMPORT VIDÉO / MÉDIA LOCAL -->
     <div class="modal-backdrop hidden" id="local-modal">
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="local-modal-title">
+      <div class="modal glass-surface" role="dialog" aria-modal="true" aria-labelledby="local-modal-title">
         <div class="modal-header">
           <h2 id="local-modal-title">Importer une vidéo ou un média local</h2>
-          <button class="btn-icon" id="btn-close-local-modal" aria-label="Fermer">&times;</button>
+          <button class="btn-icon" id="btn-close-local-modal" aria-label="Fermer" type="button">&times;</button>
         </div>
 
         <form id="local-import-form" class="control-stack">
-          <div class="panel-actions">
-            <button type="button" class="btn btn-secondary" id="btn-browse-local-files">
+          <div class="panel-actions modal-quick-pickers">
+            <button type="button" class="btn btn-glass" id="btn-browse-local-files">
               Parcourir une vidéo / image...
             </button>
             <button type="button" class="btn btn-ghost" id="btn-browse-local-folder">
@@ -238,12 +351,12 @@
 
           <label class="toggle-row">
             <span>Copier dans la bibliothèque Driftely (recommandé)</span>
-            <input type="checkbox" id="local-copy-library" checked />
+            <input type="checkbox" class="glass-switch" id="local-copy-library" checked />
           </label>
 
           <label class="toggle-row">
             <span>Appliquer immédiatement sur l'écran cible</span>
-            <input type="checkbox" id="local-auto-apply" checked />
+            <input type="checkbox" class="glass-switch" id="local-auto-apply" checked />
           </label>
 
           <label class="control-row">
@@ -273,10 +386,10 @@
 
     <!-- MODALE ADAPTATION FORMAT VIDÉO -->
     <div class="modal-backdrop hidden" id="adapt-modal">
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="adapt-modal-title">
+      <div class="modal glass-surface" role="dialog" aria-modal="true" aria-labelledby="adapt-modal-title">
         <div class="modal-header">
           <h2 id="adapt-modal-title">Adapter la vidéo au format de l'écran</h2>
-          <button class="btn-icon" id="btn-close-adapt-modal" aria-label="Fermer">&times;</button>
+          <button class="btn-icon" id="btn-close-adapt-modal" aria-label="Fermer" type="button">&times;</button>
         </div>
 
         <form id="adapt-form" class="control-stack">
@@ -301,12 +414,12 @@
 
           <label class="toggle-row">
             <span>Appliquer la vidéo adaptée sur l'écran cible</span>
-            <input type="checkbox" id="adapt-apply-after" checked />
+            <input type="checkbox" class="glass-switch" id="adapt-apply-after" checked />
           </label>
 
           <label class="toggle-row">
             <span>Remplacer l'original dans la bibliothèque</span>
-            <input type="checkbox" id="adapt-replace-original" />
+            <input type="checkbox" class="glass-switch" id="adapt-replace-original" />
           </label>
 
           <div class="progress-box hidden" id="adapt-progress-box">
@@ -326,10 +439,10 @@
 
     <!-- MODALE IMPORT URL / YOUTUBE -->
     <div class="modal-backdrop hidden" id="url-modal">
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="url-modal-title">
+      <div class="modal glass-surface" role="dialog" aria-modal="true" aria-labelledby="url-modal-title">
         <div class="modal-header">
           <h2 id="url-modal-title">Importer depuis YouTube, une URL vidéo ou Web</h2>
-          <button class="btn-icon" id="btn-close-url-modal" aria-label="Fermer">&times;</button>
+          <button class="btn-icon" id="btn-close-url-modal" aria-label="Fermer" type="button">&times;</button>
         </div>
 
         <form id="url-import-form" class="control-stack">
@@ -364,13 +477,13 @@
 
     <!-- OVERLAY DRAG & DROP -->
     <div class="drop-overlay hidden" id="drop-overlay">
-      <div class="drop-card">
+      <div class="drop-card glass-surface">
         <strong>Déposez vos vidéos ou dossiers HTML ici</strong>
         <span>MP4, WebM, MKV, HTML, ZIP ou images pris en charge</span>
       </div>
     </div>
 
-    <div class="toast hidden" id="toast"></div>
+    <div class="toast glass-surface hidden" id="toast"></div>
 
     <script src="app.js"></script>
   </body>
